@@ -3,453 +3,1167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>死ぬまでに悠々自適に使える自由なお金シミュレータ</title>
-<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<title>生涯自由資産新聞｜死ぬまでに使える自由なお金シミュレータ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   :root {
-    --google-blue: #1a73e8;
-    --google-blue-light: #4285f4;
-    --google-blue-bg: #e8f0fe;
-    --google-red: #ea4335;
-    --google-red-bg: #fce8e6;
-    --google-yellow: #fbbc04;
-    --google-yellow-bg: #fef7e0;
-    --google-green: #34a853;
-    --google-green-bg: #e6f4ea;
-    --google-purple: #9334e6;
-    --google-purple-bg: #f3e8fd;
-    --google-teal: #00897b;
-    --google-teal-bg: #e0f2f1;
-    --text-primary: #202124;
-    --text-secondary: #5f6368;
-    --text-tertiary: #80868b;
-    --border: #dadce0;
-    --bg: #f8f9fa;
+    --paper: #f6f4ee;
     --surface: #ffffff;
-    --shadow-1: 0 1px 2px 0 rgba(60,64,67,0.1), 0 1px 3px 1px rgba(60,64,67,0.08);
-    --shadow-2: 0 1px 3px 0 rgba(60,64,67,0.15), 0 4px 8px 3px rgba(60,64,67,0.1);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Google Sans', 'Noto Sans JP', -apple-system, sans-serif;
-    background: var(--bg); min-height: 100vh; color: var(--text-primary);
-    padding: 24px 16px; -webkit-font-smoothing: antialiased;
-  }
-  .container { max-width: 1180px; margin: 0 auto; }
-  .header { text-align: center; padding: 12px 0 28px; }
-  .header h1 {
-    font-size: 1.9rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em;
-  }
-  .header h1 .accent {
-    background: linear-gradient(90deg, #4285f4 0%, #34a853 33%, #fbbc04 66%, #ea4335 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;
-  }
-  .header p { color: var(--text-secondary); margin-top: 8px; font-size: 0.9rem; }
+    --surface-warm: #fbfaf6;
+    --ink: #1f1e1b;
+    --ink-secondary: #545048;
+    --ink-muted: #827c72;
+    --rule: #dcd6c8;
+    --rule-dark: #25231f;
 
-  .save-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-  .btn-save {
-    background: var(--google-blue); border: none; border-radius: 24px; color: white;
-    font-weight: 500; font-size: 0.9rem; padding: 10px 24px;
-    cursor: pointer; display: flex; align-items: center; gap: 8px;
-    box-shadow: var(--shadow-1); font-family: inherit;
+    /* 添付画像に準拠した落ち着いた新聞・エディトリアル配色 */
+    --green: #1e4d3b;
+    --green-mid: #2d6a4f;
+    --green-bg: #edf4f0;
+    --navy: #2b4c65;
+    --navy-bg: #edf2f6;
+    --burgundy: #8c3b4a;
+    --burgundy-bg: #f8edef;
+    --plum: #5e4b73;
+    --plum-bg: #f2eef6;
+    --ochre: #8a6523;
+    --ochre-bg: #faf4e6;
+    --neutral-ring: #e2ded4;
   }
-  .btn-save:hover { background: var(--google-blue-light); }
-  .save-url-box {
-    display: none; background: var(--google-blue-bg); border: 1px solid var(--google-blue);
-    border-radius: 12px; padding: 12px 16px; font-size: 0.8rem; color: var(--google-blue);
-    word-break: break-all; margin-bottom: 12px;
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--paper);
   }
-  .save-url-box.show { display: block; }
-  .btn-copy {
-    background: white; border: 1px solid var(--google-blue); color: var(--google-blue);
-    border-radius: 18px; padding: 6px 16px; cursor: pointer; font-size: 0.8rem;
-    font-family: inherit; margin-top: 8px;
+  body {
+    font-family: 'Noto Serif JP', Georgia, 'Yu Mincho', serif;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 28px 18px 48px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
   }
+
+  .tnum { font-feature-settings: "tnum"; font-variant-numeric: tabular-nums; }
+  .sans { font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif; }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  /* ── 新聞マストヘッド（題字部） ── */
+  .masthead {
+    text-align: center;
+    padding: 8px 0 18px;
+  }
+  .masthead-kicker {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .masthead h1 {
+    font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .masthead-sub {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .double-rule {
+    border-top: 2px solid var(--rule-dark);
+    border-bottom: 1px solid var(--rule-dark);
+    height: 5px;
+    margin: 14px 0 12px;
+  }
+
+  /* ── メタ情報・操作バー ── */
+  .meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 24px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+  }
+  .meta-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .meta-date {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface-warm);
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+  .toggle-chip input {
+    accent-color: var(--green);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+  .meta-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-outline {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-outline:hover { background: var(--surface-warm); border-color: #b8b0a0; }
+  .btn-primary {
+    background: var(--green);
+    border: 1px solid var(--green);
+    border-radius: 5px;
+    color: #ffffff;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--green-mid); }
+
   .save-toast {
-    display: none; background: var(--google-green-bg); border: 1px solid var(--google-green);
-    color: var(--google-green); border-radius: 18px; padding: 8px 18px; font-size: 0.85rem;
+    display: none;
+    background: var(--green-bg);
+    border: 1px solid var(--green-mid);
+    color: var(--green);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 0.76rem;
+    font-weight: 500;
   }
   .save-toast.show { display: inline-block; }
 
-  .countdown-box {
-    background: linear-gradient(135deg, #fce8e6 0%, #fef7e0 100%);
-    border: 1px solid #f9c8c4; border-radius: 16px;
-    padding: 18px 24px; margin-bottom: 16px;
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-1);
+  .save-url-box {
+    display: none;
+    background: var(--surface-warm);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--navy);
+    padding: 10px 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+    word-break: break-all;
+    margin-bottom: 18px;
   }
-  .countdown-box .cd-label { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px; }
-  .countdown-box .cd-value { font-size: 1.6rem; font-weight: 700; color: var(--google-red); font-feature-settings: "tnum"; }
-  .countdown-box .cd-sub { font-size: 0.78rem; color: var(--text-tertiary); margin-top: 2px; }
-
-  .info-box {
-    background: var(--google-blue-bg); border-left: 4px solid var(--google-blue);
-    border-radius: 8px; padding: 14px 18px; margin-bottom: 16px;
-    font-size: 0.85rem; line-height: 1.7;
-  }
-  .info-box strong { color: var(--google-blue); }
-
-  .tax-breakdown {
-    background: var(--google-purple-bg); border-left: 4px solid var(--google-purple);
-    border-radius: 8px; padding: 14px 18px; margin-bottom: 16px;
-    font-size: 0.85rem; line-height: 1.7;
-  }
-  .tax-breakdown h3 { font-size: 0.95rem; color: var(--google-purple); margin-bottom: 8px; font-weight: 500; }
-  .tax-breakdown .tax-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-top: 8px; }
-  .tax-breakdown .tax-item { background: white; border-radius: 8px; padding: 8px 12px; }
-  .tax-breakdown .tax-item .l { font-size: 0.72rem; color: var(--text-tertiary); }
-  .tax-breakdown .tax-item .v { font-size: 0.95rem; font-weight: 600; color: var(--google-purple); font-feature-settings: "tnum"; }
-
-  /* 生活費低減カード */
-  .lifestyle-box {
-    background: var(--google-teal-bg); border-left: 4px solid var(--google-teal);
-    border-radius: 8px; padding: 14px 18px; margin-bottom: 16px;
-    font-size: 0.85rem; line-height: 1.7;
-  }
-  .lifestyle-box h3 { font-size: 0.95rem; color: var(--google-teal); margin-bottom: 8px; font-weight: 500; }
-  .lifestyle-box .lifestyle-grid {
-    display: grid; grid-template-columns: repeat(7,1fr); gap: 8px; margin-top: 10px;
-  }
-  .lifestyle-box .age-band {
-    background: white; border-radius: 8px; padding: 8px 6px; text-align: center;
-  }
-  .lifestyle-box .age-band .ab-age { font-size: 0.7rem; color: var(--text-tertiary); margin-bottom: 2px; }
-  .lifestyle-box .age-band .ab-pct { font-size: 0.95rem; font-weight: 700; color: var(--google-teal); font-feature-settings: "tnum"; }
-  .lifestyle-box .age-band .ab-yen { font-size: 0.7rem; color: var(--text-secondary); margin-top: 2px; font-feature-settings: "tnum"; }
-  .lifestyle-box .source-note {
-    font-size: 0.72rem; color: var(--text-tertiary); margin-top: 8px; line-height: 1.5;
-  }
+  .save-url-box.show { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
   .warn-banner {
-    background: var(--google-red-bg); border-left: 4px solid var(--google-red);
-    border-radius: 8px; padding: 12px 18px; color: var(--google-red);
-    font-size: 0.9rem; margin-bottom: 16px; display: none;
+    display: none;
+    background: var(--burgundy-bg);
+    border-left: 4px solid var(--burgundy);
+    padding: 12px 16px;
+    color: var(--burgundy);
+    font-size: 0.88rem;
+    margin-bottom: 20px;
+    font-family: 'Noto Sans JP', sans-serif;
   }
-  .summary { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
-  .summary-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 18px; text-align: center;
-  }
-  .summary-card.highlight {
-    background: linear-gradient(135deg, #e8f0fe 0%, #e6f4ea 100%);
-    border-color: var(--google-blue);
-  }
-  .summary-card .slabel { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; }
-  .summary-card .sublabel { font-size: 0.7rem; color: var(--text-tertiary); margin-bottom: 8px; line-height: 1.4; }
-  .summary-card .value { font-size: 1.6rem; font-weight: 700; font-feature-settings: "tnum"; }
-  .summary-card .vunit { font-size: 0.78rem; color: var(--text-tertiary); margin-top: 2px; }
-  .blue   { color: var(--google-blue); }
-  .red    { color: var(--google-red); }
-  .yellow { color: #f29900; }
-  .green  { color: var(--google-green); }
-  .purple { color: var(--google-purple); }
+  .warn-banner.show { display: block; }
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 22px;
+  /* ── 一面トップ：添付画像と同じ3ブロック構成（所見 | ドーナツ | 指標明細） ── */
+  .hero-band {
+    display: grid;
+    grid-template-columns: 1.05fr 210px 1.25fr;
+    gap: 28px;
+    align-items: center;
+    padding: 10px 0 28px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 26px;
   }
-  .card h2 {
-    font-size: 1rem; font-weight: 500; margin-bottom: 18px;
-    padding-bottom: 12px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 8px;
+  .hero-verdict-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+    color: var(--ink);
   }
-  .card h2 .icon { font-size: 1.2rem; }
+  .hero-verdict-title.ok { color: var(--green); }
+  .hero-verdict-title.warn { color: var(--burgundy); }
+  .hero-notes {
+    list-style: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    line-height: 1.85;
+  }
+  .hero-notes li strong { color: var(--ink); font-weight: 600; }
 
-  .form-group { margin-bottom: 14px; }
-  label { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+  .ring-wrap {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    margin: 0 auto;
+  }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+    padding: 20px;
+  }
+  .ring-center .rc-kicker {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .ring-center .rc-main {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .ring-center .rc-unit {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  .budget-list {
+    width: 100%;
+  }
+  .budget-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .budget-row:last-child { border-bottom: none; }
+  .budget-row.featured {
+    padding: 11px 0;
+  }
+  .budget-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.86rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .dot.green { background: var(--green-mid); }
+  .dot.navy { background: var(--navy); }
+  .dot.burgundy { background: var(--burgundy); }
+  .dot.plum { background: var(--plum); }
+  .dot.ochre { background: var(--ochre); }
+
+  .budget-val {
+    text-align: right;
+  }
+  .budget-val .bv-main {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .budget-row.featured .budget-val .bv-main {
+    font-size: 1.45rem;
+    color: var(--green);
+  }
+  .budget-val .bv-sub {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    margin-left: 4px;
+  }
+
+  /* ── 二段組新聞記事（分析セクション） ── */
+  .two-col-articles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 28px;
+  }
+  .article-col {
+    border-top: 2px solid var(--navy);
+    padding-top: 14px;
+  }
+  .article-col.burgundy-top { border-top-color: var(--burgundy); }
+  .article-col.green-top { border-top-color: var(--green); }
+  .article-col.plum-top { border-top-color: var(--plum); }
+
+  .article-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .article-head h2 {
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .article-head .head-stat {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .article-col.burgundy-top .article-head .head-stat { color: var(--burgundy); }
+  .article-col.green-top .article-head .head-stat { color: var(--green); }
+
+  .article-col p {
+    font-size: 0.92rem;
+    color: var(--ink);
+    margin-bottom: 12px;
+    text-align: justify;
+  }
+  .article-col p.muted-note {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  /* 小テーブル（新聞の解説表） */
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.79rem;
+    background: var(--surface-warm);
+    border: 1px solid var(--rule);
+  }
+  .mini-table th, .mini-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--rule);
+    text-align: right;
+  }
+  .mini-table th:first-child, .mini-table td:first-child { text-align: left; }
+  .mini-table thead th {
+    background: #ede9df;
+    color: var(--ink-secondary);
+    font-weight: 600;
+    font-size: 0.74rem;
+  }
+  .mini-table tr.active-row {
+    background: var(--green-bg);
+    font-weight: 600;
+  }
+  .mini-table tr:last-child td { border-bottom: none; }
+
+  .tax-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .tax-cell {
+    background: var(--surface-warm);
+    border: 1px solid var(--rule);
+    padding: 8px 10px;
+  }
+  .tax-cell .tl {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.69rem;
+    color: var(--ink-muted);
+  }
+  .tax-cell .tv {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  .lifestyle-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .ls-cell {
+    background: var(--surface-warm);
+    border: 1px solid var(--rule);
+    padding: 7px 4px;
+    text-align: center;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .ls-cell.current-band {
+    background: var(--burgundy-bg);
+    border-color: var(--burgundy);
+  }
+  .ls-cell .ls-age { font-size: 0.66rem; color: var(--ink-muted); }
+  .ls-cell .ls-pct { font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+  .ls-cell .ls-val { font-size: 0.68rem; color: var(--ink-secondary); }
+
+  /* ── セクション見出し ── */
+  .section-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 2px solid var(--rule-dark);
+    border-bottom: 1px solid var(--rule);
+    padding: 8px 0;
+    margin: 28px 0 16px;
+  }
+  .section-bar h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .section-bar .section-sub {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  /* ── 入力欄（新聞の条件台帳風・万単位） ── */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  .input-panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--navy);
+    padding: 18px 20px;
+  }
+  .input-panel.income-panel { border-top-color: var(--green); }
+  .input-panel.fixed-panel { border-top-color: var(--burgundy); }
+  .input-panel.special-panel { border-top-color: var(--ochre); }
+
+  .input-panel h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-badge {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-group {
+    margin-bottom: 12px;
+  }
+  .form-group label {
+    display: block;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.77rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    margin-bottom: 4px;
+  }
   .input-wrap { position: relative; }
   .input-wrap .unit {
-    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-    color: var(--text-tertiary); font-size: 0.82rem; pointer-events: none;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    pointer-events: none;
   }
-  input.comma-input, input.plain-input, input.date-input, input.life-date-input {
-    width: 100%; padding: 10px 38px 10px 14px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--surface);
-    color: var(--text-primary); font-size: 0.95rem; outline: none;
-    text-align: right; font-family: inherit;
+  input.comma-input, input.plain-input, input.date-input, input.life-date-input, input.name-input {
+    width: 100%;
+    padding: 8px 46px 8px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface-warm);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    font-feature-settings: "tnum";
+    text-align: right;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
   }
-  input.date-input, input.life-date-input { text-align: left; padding-right: 14px; font-feature-settings: "tnum"; }
+  input.date-input, input.life-date-input {
+    text-align: left;
+    padding-right: 10px;
+  }
+  input.name-input {
+    text-align: left;
+    padding-right: 10px;
+  }
   input.comma-input:focus, input.plain-input:focus,
-  input.date-input:focus, input.life-date-input:focus {
-    border-color: var(--google-blue); box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+  input.date-input:focus, input.life-date-input:focus, input.name-input:focus {
+    border-color: var(--green);
+    background: #ffffff;
   }
-  input.life-date-input { border-color: #f9c8c4; background: #fff8f7; }
-  input.life-date-input:focus { border-color: var(--google-red); box-shadow: 0 0 0 2px rgba(234,67,53,0.15); }
-  input[type="text"].name-input {
-    width: 100%; padding: 10px 14px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--surface);
-    color: var(--text-primary); font-size: 0.95rem; outline: none; font-family: inherit;
+  .age-chip {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.74rem;
+    color: var(--navy);
+    margin-top: 4px;
+  }
+  .age-chip.life { color: var(--burgundy); }
+
+  .sub-box {
+    background: var(--ochre-bg);
+    border: 1px solid #e4d4ae;
+    padding: 12px 14px;
+    margin-top: 10px;
+  }
+  .sub-box h4 {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ochre);
+    margin-bottom: 10px;
+  }
+  .hint-note {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    line-height: 1.5;
   }
 
-  .age-display {
-    background: var(--google-blue-bg); border-radius: 8px;
-    padding: 8px 12px; margin-top: 6px; font-size: 0.82rem;
-    color: var(--google-blue); font-weight: 500;
+  .extra-item {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
   }
-  .age-display.life { background: var(--google-red-bg); color: var(--google-red); }
-
-  .side-job-section {
-    background: var(--google-yellow-bg); border: 1px solid #f5d56b;
-    border-radius: 12px; padding: 16px; margin-top: 14px;
-  }
-  .side-job-section h3 { font-size: 0.88rem; color: #b06000; margin-bottom: 12px; font-weight: 500; }
-  .age-range { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-  .extra-item { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-  .extra-item .name-input { flex: 1.5; }
+  .extra-item .name-input { flex: 1.4; }
   .extra-item .comma-wrap { flex: 1; position: relative; }
   .extra-item .comma-wrap input {
-    width: 100%; padding: 10px 36px 10px 12px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--surface);
-    color: var(--text-primary); font-size: 0.95rem; outline: none;
-    text-align: right; font-family: inherit;
+    width: 100%;
+    padding: 8px 46px 8px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--surface-warm);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem;
+    text-align: right;
+    outline: none;
   }
-  .extra-item .comma-wrap .unit { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); font-size: 0.78rem; pointer-events: none; }
+  .extra-item .comma-wrap .unit {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
   .btn-del {
-    background: var(--google-red-bg); border: none; color: var(--google-red);
-    border-radius: 8px; padding: 0 14px; cursor: pointer; font-size: 1rem; height: 40px;
+    background: var(--burgundy-bg);
+    border: 1px solid #dfc0c6;
+    color: var(--burgundy);
+    border-radius: 4px;
+    padding: 0 11px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 0.85rem;
   }
   .btn-add {
-    background: var(--google-blue-bg); border: 1px dashed var(--google-blue);
-    color: var(--google-blue); border-radius: 8px; padding: 10px 16px;
-    cursor: pointer; font-size: 0.85rem; width: 100%; margin-top: 6px;
-    font-weight: 500; font-family: inherit;
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px 12px;
+    background: var(--surface-warm);
+    border: 1px dashed var(--rule-dark);
+    color: var(--ink);
+    border-radius: 4px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .btn-add:hover { background: #efece3; }
+
+  /* ── グラフ紙面 ── */
+  .chart-panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .chart-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .chart-panel-head h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .chart-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border: 1px solid var(--rule);
+    background: var(--surface-warm);
+    color: var(--ink-secondary);
+    border-radius: 3px;
+  }
+  .tag.green { border-color: #b7d3c5; background: var(--green-bg); color: var(--green); }
+  .tag.navy { border-color: #b9cad7; background: var(--navy-bg); color: var(--navy); }
+  .tag.burgundy { border-color: #dfc0c6; background: var(--burgundy-bg); color: var(--burgundy); }
+  .chart-sub {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+  }
+  .chart-box {
+    position: relative;
+    height: 250px;
+    width: 100%;
+  }
+  .chart-box.short { height: 190px; }
+
+  /* ── 年次キャッシュフロー表（SMBCライフプラン表準拠） ── */
+  .cf-wrap {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    margin-bottom: 24px;
+  }
+  .cf-scroll {
+    max-height: 440px;
+    overflow: auto;
+  }
+  .cf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .cf-table th, .cf-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #ece7dc;
+    border-right: 1px solid #f0ece3;
+    text-align: right;
+    font-feature-settings: "tnum";
+  }
+  .cf-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #ebe6da;
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom: 2px solid var(--rule-dark);
+  }
+  .cf-table th:first-child, .cf-table td:first-child,
+  .cf-table th:nth-child(2), .cf-table td:nth-child(2) {
+    text-align: center;
+    position: sticky;
+    background: #f8f6f0;
+    z-index: 1;
+  }
+  .cf-table th:first-child, .cf-table td:first-child { left: 0; min-width: 66px; }
+  .cf-table th:nth-child(2), .cf-table td:nth-child(2) { left: 66px; min-width: 52px; border-right: 1px solid var(--rule); }
+  .cf-table thead th:first-child, .cf-table thead th:nth-child(2) { z-index: 3; background: #e3ddd0; }
+  .cf-table tbody tr:hover td { background: #f3efe4; }
+  .cf-table td.neg { color: var(--burgundy); font-weight: 600; }
+  .cf-table td.pos { color: var(--green); font-weight: 600; }
+  .cf-table td.bold-col { font-weight: 700; background: #fcfbf7; }
+
+  .footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+    text-align: center;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
   }
 
-  .chart-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 22px; margin-bottom: 20px;
+  @media (max-width: 900px) {
+    .hero-band { grid-template-columns: 1fr; gap: 20px; }
+    .two-col-articles { grid-template-columns: 1fr; gap: 24px; }
+    .input-grid { grid-template-columns: 1fr; }
   }
-  .chart-card h2 { font-size: 1rem; font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .chart-card .chart-sub { font-size: 0.78rem; color: var(--text-tertiary); margin-bottom: 16px; }
-  .pill {
-    display: inline-block; background: var(--google-blue-bg); border: 1px solid var(--google-blue);
-    border-radius: 12px; padding: 2px 10px; font-size: 0.72rem; color: var(--google-blue);
-    font-weight: 500; vertical-align: middle;
-  }
-  .pill.purple { background: var(--google-purple-bg); border-color: var(--google-purple); color: var(--google-purple); }
-  .pill.teal   { background: var(--google-teal-bg); border-color: var(--google-teal); color: var(--google-teal); }
-  .footer { text-align: center; color: var(--text-tertiary); font-size: 0.75rem; padding: 24px 0; }
-  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
-
-  .toggle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .feature-toggle {
-    display: flex; align-items: center; gap: 8px;
-    background: var(--google-purple-bg); border-radius: 20px;
-    padding: 6px 14px; font-size: 0.82rem; color: var(--google-purple); cursor: pointer;
-    user-select: none; font-weight: 500;
-  }
-  .feature-toggle.teal { background: var(--google-teal-bg); color: var(--google-teal); }
-  .feature-toggle input { width: 16px; height: 16px; cursor: pointer; }
-  .feature-toggle.teal input { accent-color: var(--google-teal); }
-  .feature-toggle input { accent-color: var(--google-purple); }
-
-  @media (max-width: 720px) {
-    .grid { grid-template-columns: 1fr; }
-    .summary { grid-template-columns: 1fr 1fr; }
-    .header h1 { font-size: 1.4rem; }
-    .save-bar { justify-content: center; }
-    .countdown-box { flex-direction: column; align-items: flex-start; }
-    .tax-breakdown .tax-grid { grid-template-columns: 1fr 1fr; }
-    .lifestyle-box .lifestyle-grid { grid-template-columns: repeat(4,1fr); }
+  @media (max-width: 600px) {
+    body { padding: 16px 12px 36px; }
+    .form-row { grid-template-columns: 1fr; }
+    .tax-strip { grid-template-columns: 1fr 1fr; }
+    .lifestyle-strip { grid-template-columns: repeat(4, 1fr); }
+    .meta-bar { flex-direction: column; align-items: flex-start; }
   }
 </style>
 </head>
 <body>
 <div class="container">
-  <div class="header">
-    <h1>💰 死ぬまでに<span class="accent">悠々自適</span>に使える自由なお金シミュレータ</h1>
-    <p>限られた人生の時間を、お金で最大限に豊かに使うための逆算ツール</p>
-  </div>
+  <!-- 新聞マストヘッド -->
+  <header class="masthead">
+    <div class="masthead-kicker">DIE WITH ZERO — PERSONAL LIFEPLAN EDITION</div>
+    <h1>生涯自由資産新聞</h1>
+    <div class="masthead-sub" id="mastheadSub">資産・予定収入・予想支出から逆算する「寿命まで毎日・毎月・毎年使える自由なお金」</div>
+    <div class="double-rule"></div>
+  </header>
 
-  <div class="save-bar">
-    <div class="toggle-row">
-      <label class="feature-toggle">
+  <!-- メタデータ・操作バー -->
+  <div class="meta-bar">
+    <div class="meta-left">
+      <span class="meta-date tnum" id="evalTimestamp">— 試算</span>
+      <span class="tnum" id="countdownInline">寿命まで残り — 日（— 年）</span>
+      <label class="toggle-chip">
         <input type="checkbox" id="taxEnabled" checked>
-        🧾 税金・社会保険料を考慮
+        税金・社会保険料を考慮
       </label>
-      <label class="feature-toggle teal">
+      <label class="toggle-chip">
         <input type="checkbox" id="lifestyleDecayEnabled" checked>
-        📉 加齢による生活費減少を考慮
+        加齢による生活費減少を考慮
       </label>
     </div>
-    <span class="save-toast" id="saveToast">✅ URLをコピーしました！</span>
-    <button class="btn-save" onclick="saveData()">💾 セーブ（URLに保存）</button>
+    <div class="meta-actions">
+      <span class="save-toast" id="saveToast">URLをコピーしました</span>
+      <button class="btn-outline" type="button" onclick="loadSample()">サンプル値で試算</button>
+      <button class="btn-outline" type="button" onclick="exportCsv()">CSV出力</button>
+      <button class="btn-primary" type="button" onclick="saveData()">URLに保存</button>
+    </div>
   </div>
+
   <div class="save-url-box" id="saveUrlBox">
-    <div id="saveUrlText"></div>
-    <button class="btn-copy" onclick="copyUrl()">📋 URLをコピー</button>
+    <span id="saveUrlText"></span>
+    <button class="btn-outline" type="button" onclick="copyUrl()">URLをコピー</button>
   </div>
 
-  <div class="countdown-box">
+  <div class="warn-banner" id="warnBanner"></div>
+
+  <!-- 一面トップ：添付レイアウト準拠（所見 | ドーナツ | 毎日・毎月・毎年） -->
+  <section class="hero-band">
     <div>
-      <div class="cd-label">⏳ 寿命まで残り</div>
-      <div class="cd-value" id="countdownDays">— 日</div>
-      <div class="cd-sub" id="countdownDetail">—</div>
+      <div class="hero-verdict-title ok" id="verdictTitle">試算中</div>
+      <ul class="hero-notes tnum" id="verdictNotes">
+        <li>金額を入力すると即時試算されます</li>
+      </ul>
     </div>
-    <div style="text-align:right">
-      <div class="cd-label">📅 寿命予定日</div>
-      <div class="cd-value" id="lifeDateDisplay" style="color:var(--text-primary); font-size:1.2rem">—</div>
-      <div class="cd-sub" id="lifeAgeYears">—</div>
-    </div>
-  </div>
 
-  <div id="warnBanner" class="warn-banner"></div>
-  <div class="info-box" id="surplusBox">各項目に金額を入力するとシミュレーションが始まります。</div>
-
-  <!-- 加齢による生活費低減カード -->
-  <div class="lifestyle-box" id="lifestyleBox">
-    <h3>📉 年代別の生活費係数（家計調査ベース）</h3>
-    <div style="font-size:0.78rem; color:var(--text-secondary);">
-      入力した毎月の生活費を50代をベース（100%）として、年代ごとに係数を乗じて自動調整します。
-    </div>
-    <div class="lifestyle-grid" id="lifestyleGrid"></div>
-    <div class="source-note">
-      出典：総務省「家計調査（二人以上の世帯）」の世帯主年齢階級別消費支出データに基づく概算係数。
-      80代以降は活動量低下による減少と医療・介護費増加が相殺し緩やかな減少となります。
-    </div>
-  </div>
-
-  <div class="tax-breakdown" id="taxBreakdown">
-    <h3>🧾 初年度の税金・社会保険料の概算（簡易計算）</h3>
-    <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:6px;">
-      ※給与所得を前提とした概算です。社会保険料は給与の約15%（65歳以降は約7%）、所得税は累進、住民税は約10%として計算しています。
-    </div>
-    <div class="tax-grid">
-      <div class="tax-item"><div class="l">社会保険料</div><div class="v" id="txSocial">— 円</div></div>
-      <div class="tax-item"><div class="l">所得税</div><div class="v" id="txIncome">— 円</div></div>
-      <div class="tax-item"><div class="l">住民税</div><div class="v" id="txResident">— 円</div></div>
-      <div class="tax-item"><div class="l">手取り収入</div><div class="v" id="txTakeHome" style="color:var(--google-green)">— 円</div></div>
-    </div>
-  </div>
-
-  <div class="summary">
-    <div class="summary-card highlight">
-      <div class="slabel">🎯 毎日使える自由なお金</div>
-      <div class="sublabel" id="dailySubLabel">死ぬまで毎日均等に使える額</div>
-      <div class="value blue" id="sumDaily">—</div>
-      <div class="vunit">円/日（均等・固定）</div>
-    </div>
-    <div class="summary-card">
-      <div class="slabel">寿命時点の残高</div>
-      <div class="sublabel" id="zeroSubLabel">寿命時点の余裕資産</div>
-      <div class="value" id="sumZeroAge">—</div>
-    </div>
-    <div class="summary-card">
-      <div class="slabel">生涯総収入（額面）</div>
-      <div class="sublabel">給与＋副業＋年金の合計</div>
-      <div class="value green" id="sumTotalIncome">—</div>
-      <div class="vunit">円</div>
-    </div>
-    <div class="summary-card">
-      <div class="slabel">生涯総税金・社保</div>
-      <div class="sublabel">所得税・住民税・社会保険料</div>
-      <div class="value purple" id="sumTotalTax">—</div>
-      <div class="vunit">円</div>
-    </div>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h2><span class="icon">👤</span>基本情報</h2>
-      <div class="form-group">
-        <label>誕生日</label>
-        <input class="date-input" type="date" id="birthDate" value="1985-01-01">
-        <div class="age-display" id="ageDisplay">現在の年齢: —</div>
-      </div>
-      <div class="form-group">
-        <label>💀 寿命予定日</label>
-        <input class="life-date-input" type="date" id="lifeDate" value="2085-01-01">
-        <div class="age-display life" id="lifeAgeDisplay">寿命年齢: —</div>
-      </div>
-      <hr class="divider">
-      <div class="form-group">
-        <label>現在の総資産（円）</label>
-        <div class="input-wrap"><input class="comma-input" type="text" id="assets" value="0"><span class="unit">円</span></div>
-      </div>
-      <div class="form-group">
-        <label>資産運用利回り（%/年・税引後）</label>
-        <div class="input-wrap"><input class="plain-input" type="text" id="returnRate" value="3"><span class="unit">%</span></div>
+    <div class="ring-wrap">
+      <canvas id="allocationRing" width="196" height="196"></canvas>
+      <div class="ring-center">
+        <span class="rc-kicker">自由予算（年額）</span>
+        <span class="rc-main tnum" id="ringMainVal">—</span>
+        <span class="rc-unit" id="ringSubVal">万円 / 年</span>
       </div>
     </div>
 
-    <div class="card">
-      <h2><span class="icon">💰</span>収入（額面）</h2>
-      <div class="form-group"><label>現在の年収（円/年・額面）</label><div class="input-wrap"><input class="comma-input" type="text" id="annualIncome" value="0"><span class="unit">円</span></div></div>
-      <div class="form-group"><label>就労終了年齢（歳）</label><div class="input-wrap"><input class="plain-input" type="text" id="retireAge" value="65"><span class="unit">歳</span></div></div>
-      <hr class="divider">
-      <div class="form-group"><label>年金受給開始年齢（歳）</label><div class="input-wrap"><input class="plain-input" type="text" id="pensionStartAge" value="65"><span class="unit">歳</span></div></div>
-      <div class="form-group"><label>年金受給額（円/月・額面）</label><div class="input-wrap"><input class="comma-input" type="text" id="pensionMonthly" value="0"><span class="unit">円</span></div></div>
-      <div class="side-job-section">
-        <h3>💼 副業収入（雑所得として計算）</h3>
-        <div class="age-range">
-          <div class="form-group"><label>副業 開始年齢</label><div class="input-wrap"><input class="plain-input" type="text" id="sideStartAge" value="40"><span class="unit">歳</span></div></div>
-          <div class="form-group"><label>副業 終了年齢</label><div class="input-wrap"><input class="plain-input" type="text" id="sideEndAge" value="70"><span class="unit">歳</span></div></div>
+    <div class="budget-list">
+      <div class="budget-row featured">
+        <span class="budget-label"><span class="dot green"></span>毎日使える自由なお金</span>
+        <span class="budget-val tnum"><span class="bv-main" id="resDaily">—</span><span class="bv-sub" id="resDailySub"></span></span>
+      </div>
+      <div class="budget-row featured">
+        <span class="budget-label"><span class="dot green"></span>毎月使える自由なお金</span>
+        <span class="budget-val tnum"><span class="bv-main" id="resMonthly">—</span><span class="bv-sub" id="resMonthlySub"></span></span>
+      </div>
+      <div class="budget-row featured">
+        <span class="budget-label"><span class="dot green"></span>毎年使える自由なお金</span>
+        <span class="budget-val tnum"><span class="bv-main" id="resAnnual">—</span><span class="bv-sub" id="resAnnualSub"></span></span>
+      </div>
+      <div class="budget-row">
+        <span class="budget-label"><span class="dot navy"></span>寿命時点の想定残高</span>
+        <span class="budget-val tnum"><span class="bv-main" id="resFinalBal">—</span></span>
+      </div>
+      <div class="budget-row">
+        <span class="budget-label"><span class="dot burgundy"></span>生涯総収入（額面 / 手取り）</span>
+        <span class="budget-val tnum"><span class="bv-main" id="resTotalIncome">—</span></span>
+      </div>
+      <div class="budget-row">
+        <span class="budget-label"><span class="dot plum"></span>生涯税金・社会保険料</span>
+        <span class="budget-val tnum"><span class="bv-main" id="resTotalTax">—</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二段組新聞記事（左：収支・シナリオ比較 ／ 右：生活費低減・ライフステージ分析） -->
+  <section class="two-col-articles">
+    <article class="article-col">
+      <div class="article-head">
+        <h2>資産と収支の見通し</h2>
+        <span class="head-stat tnum" id="col1Stat">— 万円/年</span>
+      </div>
+      <div id="col1Narrative">
+        <p>各項目を入力すると、初年度収支と寿命までの取り崩し計画の記事がここに生成されます。</p>
+      </div>
+      <div class="tax-strip">
+        <div class="tax-cell"><div class="tl">初年度 社保</div><div class="tv tnum" id="txSocial">— 万円</div></div>
+        <div class="tax-cell"><div class="tl">初年度 所得税</div><div class="tv tnum" id="txIncome">— 万円</div></div>
+        <div class="tax-cell"><div class="tl">初年度 住民税</div><div class="tv tnum" id="txResident">— 万円</div></div>
+        <div class="tax-cell"><div class="tl">初年度 手取り</div><div class="tv tnum" id="txTakeHome" style="color:var(--green)">— 万円</div></div>
+      </div>
+      <div style="overflow-x:auto">
+      <table class="mini-table tnum" style="white-space:nowrap">
+        <thead>
+          <tr>
+            <th>運用シナリオ</th>
+            <th>税引後実効</th>
+            <th>毎日</th>
+            <th>毎月</th>
+            <th>毎年</th>
+            <th>基準予算での末期残高</th>
+          </tr>
+        </thead>
+        <tbody id="scenarioTableBody"></tbody>
+      </table>
+      </div>
+      <p class="muted-note">
+        ※ 信託銀行ライフプラン方式を参考に、期首資産（正の残高のみ）に運用利回りを乗じ、税金考慮ON時は運用益に20.315%の金融所得課税を適用しています。
+      </p>
+    </article>
+
+    <article class="article-col burgundy-top">
+      <div class="article-head">
+        <h2>生活費とライフステージ別収支</h2>
+        <span class="head-stat tnum" id="col2Stat">— 万円/月</span>
+      </div>
+      <div id="col2Narrative">
+        <p>入力された生活費（50代を100%基準）に対し、総務省「家計調査」の年代別係数を乗じて加齢に伴う支出変化を反映します。</p>
+      </div>
+      <div class="lifestyle-strip tnum" id="lifestyleGrid"></div>
+      <div style="overflow-x:auto">
+      <table class="mini-table tnum" style="white-space:nowrap">
+        <thead>
+          <tr>
+            <th>ライフステージ</th>
+            <th>期間</th>
+            <th>平均手取り</th>
+            <th>平均固定費</th>
+            <th>自由支出枠</th>
+            <th>期首→期末資産</th>
+          </tr>
+        </thead>
+        <tbody id="stageTableBody"></tbody>
+      </table>
+      </div>
+      <p class="muted-note">
+        出典：総務省「家計調査（二人以上の世帯）」に基づく年代別消費支出係数。家賃・住居費および特別支出は減衰させず固定計上します。
+      </p>
+    </article>
+  </section>
+
+  <!-- 紙面条件入力欄（単位：万円） -->
+  <div class="section-bar">
+    <h2>試算条件の入力欄（単位：万円）</h2>
+    <span class="section-sub">金額はすべて「万円」単位で入力できます（小数可・即時再計算）</span>
+  </div>
+
+  <section class="input-grid">
+    <div class="input-panel">
+      <h3>基本情報・金融資産 <span class="panel-badge">寿命・資産</span></h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>誕生日</label>
+          <input class="date-input" type="date" id="birthDate" value="1985-01-01">
+          <div class="age-chip" id="ageDisplay">現在の年齢: —</div>
         </div>
-        <div class="form-group"><label>副業の年収入額（円/年）</label><div class="input-wrap"><input class="comma-input" type="text" id="sideIncome" value="0"><span class="unit">円</span></div></div>
+        <div class="form-group">
+          <label>寿命予定日</label>
+          <input class="life-date-input" type="date" id="lifeDate" value="2085-01-01">
+          <div class="age-chip life" id="lifeAgeDisplay">寿命年齢: —</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>現在の総資産（万円）</label>
+          <div class="input-wrap"><input class="comma-input" type="text" id="assets" value="0"><span class="unit">万円</span></div>
+        </div>
+        <div class="form-group">
+          <label>資産運用利回り（%/年・税引前）</label>
+          <div class="input-wrap"><input class="plain-input" type="text" id="returnRate" value="4"><span class="unit">%</span></div>
+          <div class="hint-note" id="effectiveRateHint">税金考慮ON時は運用益に20.315%課税</div>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <h2><span class="icon">🏠</span>毎月の固定支出</h2>
-      <div class="form-group"><label>家賃・住居費（円/月）</label><div class="input-wrap"><input class="comma-input" type="text" id="rent" value="0"><span class="unit">円</span></div></div>
+    <div class="input-panel income-panel">
+      <h3>予定されている収入（額面） <span class="panel-badge">給与・年金・副業</span></h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>現在の年収（万円/年・額面）</label>
+          <div class="input-wrap"><input class="comma-input" type="text" id="annualIncome" value="0"><span class="unit">万円</span></div>
+        </div>
+        <div class="form-group">
+          <label>就労終了年齢（歳）</label>
+          <div class="input-wrap"><input class="plain-input" type="text" id="retireAge" value="65"><span class="unit">歳</span></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>年金受給開始年齢（歳）</label>
+          <div class="input-wrap"><input class="plain-input" type="text" id="pensionStartAge" value="65"><span class="unit">歳</span></div>
+        </div>
+        <div class="form-group">
+          <label>年金受給額（万円/月・額面）</label>
+          <div class="input-wrap"><input class="comma-input" type="text" id="pensionMonthly" value="0"><span class="unit">万円</span></div>
+        </div>
+      </div>
+      <div class="sub-box">
+        <h4>副業収入（雑所得として計算）</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>開始年齢</label>
+            <div class="input-wrap"><input class="plain-input" type="text" id="sideStartAge" value="40"><span class="unit">歳</span></div>
+          </div>
+          <div class="form-group">
+            <label>終了年齢</label>
+            <div class="input-wrap"><input class="plain-input" type="text" id="sideEndAge" value="70"><span class="unit">歳</span></div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>副業の年収入額（万円/年）</label>
+          <div class="input-wrap"><input class="comma-input" type="text" id="sideIncome" value="0"><span class="unit">万円</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-panel fixed-panel">
+      <h3>毎月の固定支出 <span class="panel-badge">住居費・基礎生活費</span></h3>
       <div class="form-group">
-        <label>毎月の生活費（円/月）<span style="font-weight:400;color:var(--text-tertiary);font-size:0.72rem;margin-left:6px;">※50代基準。年代別に自動調整されます</span></label>
-        <div class="input-wrap"><input class="comma-input" type="text" id="living" value="0"><span class="unit">円</span></div>
+        <label>家賃・住居費（万円/月）</label>
+        <div class="input-wrap"><input class="comma-input" type="text" id="rent" value="0"><span class="unit">万円</span></div>
+        <div class="hint-note">※ 住居費は加齢係数を掛けず全期間同額で計上します。</div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label>毎月の生活費（万円/月）</label>
+        <div class="input-wrap"><input class="comma-input" type="text" id="living" value="0"><span class="unit">万円</span></div>
+        <div class="hint-note">※ 50代を100%基準として、生活費減少トグルON時は年代別係数を乗じます。</div>
       </div>
     </div>
-    <div class="card">
-      <h2><span class="icon">✈️</span>年間の特別支出・その他</h2>
-      <div class="form-group"><label>特別な出費（円/年）</label><div class="input-wrap"><input class="comma-input" type="text" id="special" value="0"><span class="unit">円</span></div></div>
+
+    <div class="input-panel special-panel">
+      <h3>年間の特別支出・その他 <span class="panel-badge">旅行・イベント等</span></h3>
+      <div class="form-group">
+        <label>特別な出費（万円/年）</label>
+        <div class="input-wrap"><input class="comma-input" type="text" id="special" value="0"><span class="unit">万円</span></div>
+      </div>
       <div id="extraItems"></div>
-      <button class="btn-add" onclick="addExtraItem()">＋ その他費目を追加</button>
+      <button class="btn-add" type="button" onclick="addExtraItem()">＋ その他費目を追加（万円/年）</button>
+    </div>
+  </section>
+
+  <!-- 紙面グラフ -->
+  <div class="section-bar">
+    <h2>資産推移・年間収支グラフ</h2>
+    <span class="section-sub">メイン利回りおよび ±1% シナリオ比較</span>
+  </div>
+
+  <div class="chart-panel">
+    <div class="chart-panel-head">
+      <h3>1. 金融資産残高の推移（3シナリオ比較）</h3>
+      <div class="chart-tags">
+        <span class="tag green" id="pillMain">メイン</span>
+        <span class="tag burgundy" id="pillSub1">保守 -1%</span>
+        <span class="tag navy" id="pillSub2">積極 +1%</span>
+        <span class="tag" id="taxPill">税金考慮</span>
+        <span class="tag" id="lifestylePill">生活費低減考慮</span>
+      </div>
+    </div>
+    <div class="chart-sub" id="chartSub1">毎年均等の自由予算を使い続けた場合の期末資産残高推移（単位：万円）</div>
+    <div class="chart-box"><canvas id="assetChart"></canvas></div>
+  </div>
+
+  <div class="two-col-articles" style="margin-bottom:20px;">
+    <div class="chart-panel" style="margin-bottom:0">
+      <div class="chart-panel-head">
+        <h3>2. 年間キャッシュフロー比較（収入 vs 支出内訳）</h3>
+      </div>
+      <div class="chart-sub">各年の手取り＋運用益（線）と、固定費＋自由支出（棒）の推移</div>
+      <div class="chart-box short"><canvas id="cashflowChart"></canvas></div>
+    </div>
+    <div class="chart-panel" style="margin-bottom:0">
+      <div class="chart-panel-head">
+        <h3>3. 年代別の毎月生活費の推移</h3>
+      </div>
+      <div class="chart-sub" id="chartSub3">50代基準に対する家計調査係数の適用推移（単位：万円/月）</div>
+      <div class="chart-box short"><canvas id="lifestyleChart"></canvas></div>
     </div>
   </div>
 
-  <div class="chart-card">
-    <h2>📈 資産残高の推移
-      <span class="pill">毎日D円使用後</span>
-      <span class="pill purple" id="taxPill">税金考慮</span>
-      <span class="pill teal" id="lifestylePill">生活費低減考慮</span>
-    </h2>
-    <div class="chart-sub" id="chartSub1">毎日一定額を使い続けたときの資産残高の変化。寿命でゼロになります。</div>
-    <canvas id="assetChart" height="80"></canvas>
-  </div>
-  <div class="chart-card">
-    <h2>📅 毎日使える自由なお金 <span class="pill">全期間で均等</span></h2>
-    <div class="chart-sub">現在から寿命まで、毎日同じ金額を使い続けられます。</div>
-    <canvas id="dailyChart" height="80"></canvas>
-  </div>
-  <div class="chart-card">
-    <h2>🏠 年代別の毎月生活費 <span class="pill teal">家計調査ベース</span></h2>
-    <div class="chart-sub" id="chartSub3">入力した生活費が年代に応じてどう変化するかの推移です。</div>
-    <canvas id="lifestyleChart" height="60"></canvas>
+  <!-- 年次キャッシュフロー表 -->
+  <div class="section-bar">
+    <h2>年次キャッシュフロー表（単位：万円）</h2>
+    <span class="section-sub">三井住友信託ライフプランシミュレーション準拠の年次推移表（横・縦スクロール可）</span>
   </div>
 
-  <div class="footer">
-    ※ 税金・社会保険料は日本の制度に基づく概算値です。<br>
-    生活費の年代別係数は総務省家計調査の傾向に基づきますが、個人差があります。インフレ・各種控除等は考慮していません。
+  <div class="cf-wrap">
+    <div class="cf-scroll">
+      <table class="cf-table">
+        <thead>
+          <tr>
+            <th>西暦</th>
+            <th>年齢</th>
+            <th>給与等</th>
+            <th>副業</th>
+            <th>年金</th>
+            <th>運用益</th>
+            <th>収入計</th>
+            <th>生活費</th>
+            <th>住居費</th>
+            <th>特別費</th>
+            <th>自由支出</th>
+            <th>税金</th>
+            <th>社保</th>
+            <th>支出計</th>
+            <th>年間収支</th>
+            <th>資産(メイン)</th>
+            <th>資産(-1%)</th>
+            <th>資産(+1%)</th>
+          </tr>
+        </thead>
+        <tbody id="cfTableBody"></tbody>
+      </table>
+    </div>
   </div>
+
+  <footer class="footer">
+    ※ 税金（給与所得控除・公的年金等控除・基礎控除・所得税＋復興特別所得税・住民税・金融所得課税20.315%）および社会保険料（厚生年金・健康保険の上限考慮、国保・介護保険概算）は日本の制度に基づく概算モデルです。<br>
+    ※ 実際の税額・年金受給額・運用成果とは異なります。インフレ率および個別控除は加味していません。
+  </footer>
 </div>
 
 <script>
-let extraItems = [], assetChart, dailyChart, lifestyleChart;
+const YEN_PER_MAN = 10000;
+const DAYS_PER_YEAR = 365.25;
+let extraItems = [];
+let ringChart, assetChart, cashflowChart, lifestyleChart;
+let lastResult = null;
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
 
 // ── 日付ユーティリティ ──
-function parseDate(s) { if (!s) return null; const d = new Date(s); return isNaN(d.getTime()) ? null : d; }
-function calcAge(b, r) { let a = r.getFullYear()-b.getFullYear(); const m = r.getMonth()-b.getMonth(); if (m<0 || (m===0 && r.getDate()<b.getDate())) a--; return a; }
-function diffDays(d1, d2) { return Math.floor((d2.getTime()-d1.getTime())/86400000); }
-function formatJpDate(d) { return d ? `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日` : '—'; }
+function parseDate(s) {
+  if (!s) return null;
+  const parts = s.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+function calcAge(b, r) {
+  let a = r.getFullYear() - b.getFullYear();
+  const m = r.getMonth() - b.getMonth();
+  if (m < 0 || (m === 0 && r.getDate() < b.getDate())) a--;
+  return a;
+}
+function diffDays(d1, d2) {
+  return Math.round((d2.getTime() - d1.getTime()) / 86400000);
+}
+function formatJpDate(d) {
+  return d ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : '—';
+}
+function formatNowStamp() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}/${pad(now.getMonth()+1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
 
-// ── 数値 ──
-function toNum(id) { const el = document.getElementById(id); return el ? parseFloat(el.value.replace(/,/g,''))||0 : 0; }
-function formatComma(s) { const r = s.replace(/,/g,'').replace(/[^\d]/g,''); return r ? parseInt(r,10).toLocaleString('ja-JP') : ''; }
+// ── 数値・万単位フォーマット ──
+function parseNumStr(s) {
+  const cleaned = String(s ?? '').replace(/,/g, '').replace(/[^\d.-]/g, '');
+  const v = parseFloat(cleaned);
+  return isNaN(v) ? 0 : Math.max(0, v);
+}
+function toMan(id) {
+  const el = document.getElementById(id);
+  return el ? parseNumStr(el.value) : 0;
+}
+function formatCommaDecimal(s) {
+  const raw = String(s ?? '').replace(/,/g, '').replace(/[^\d.]/g, '');
+  if (!raw) return '';
+  const dotIdx = raw.indexOf('.');
+  if (dotIdx === -1) {
+    return parseInt(raw, 10).toLocaleString('ja-JP');
+  }
+  const intPart = raw.slice(0, dotIdx);
+  const decPart = raw.slice(dotIdx + 1).replace(/\./g, '').slice(0, 2);
+  const intFmt = intPart ? parseInt(intPart, 10).toLocaleString('ja-JP') : '0';
+  return `${intFmt}.${decPart}`;
+}
 function attachComma(el) {
   if (!el) return;
-  el.addEventListener('focus', function() { this.value = this.value.replace(/,/g,''); });
-  el.addEventListener('blur',  function() { if (this.value) this.value = formatComma(this.value); calculate(); });
+  el.addEventListener('focus', function() {
+    this.value = this.value.replace(/,/g, '');
+  });
+  el.addEventListener('blur', function() {
+    if (this.value !== '') this.value = formatCommaDecimal(this.value);
+    calculate();
+  });
   el.addEventListener('input', calculate);
 }
 document.querySelectorAll('.comma-input').forEach(attachComma);
@@ -458,34 +1172,53 @@ document.querySelectorAll('.date-input, .life-date-input').forEach(el => el.addE
 document.getElementById('taxEnabled').addEventListener('change', calculate);
 document.getElementById('lifestyleDecayEnabled').addEventListener('change', calculate);
 
-function addExtraItem(name='', amount='') { extraItems.push({id:Date.now(),name,amount}); renderExtraItems(); calculate(); }
-function removeExtraItem(id) { extraItems = extraItems.filter(e=>e.id!==id); renderExtraItems(); calculate(); }
+function fmtMan(yen, decimals = 0) {
+  let man = yen / YEN_PER_MAN;
+  if (Math.abs(man) < 0.5 * Math.pow(10, -decimals)) man = 0;
+  if (Math.abs(man) >= 10000) {
+    return (man / 10000).toFixed(2) + ' 億円';
+  }
+  return man.toLocaleString('ja-JP', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  }) + ' 万円';
+}
+function fmtManShort(yen, decimals = 0) {
+  let man = yen / YEN_PER_MAN;
+  if (Math.abs(man) < 0.5 * Math.pow(10, -decimals)) man = 0;
+  return man.toLocaleString('ja-JP', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+// ── その他費目 ──
+function addExtraItem(name = '', amount = '') {
+  extraItems.push({ id: Date.now() + Math.floor(Math.random() * 1000), name, amount });
+  renderExtraItems();
+  calculate();
+}
+function removeExtraItem(id) {
+  extraItems = extraItems.filter(e => e.id !== id);
+  renderExtraItems();
+  calculate();
+}
 function renderExtraItems() {
   document.getElementById('extraItems').innerHTML = extraItems.map(e => `
     <div class="extra-item">
-      <input type="text" class="name-input" placeholder="費目名" id="ename-${e.id}" value="${e.name||''}" oninput="calculate()">
+      <input type="text" class="name-input" placeholder="費目名（例：車検・旅行）" id="ename-${e.id}" value="${escHtml(e.name)}" oninput="calculate()">
       <div class="comma-wrap">
-        <input type="text" placeholder="0" id="eamt-${e.id}" value="${e.amount ? parseInt(e.amount).toLocaleString('ja-JP') : ''}"
+        <input type="text" placeholder="0" id="eamt-${e.id}" value="${e.amount !== '' && e.amount != null ? formatCommaDecimal(e.amount) : ''}"
           onfocus="this.value=this.value.replace(/,/g,'')"
-          onblur="if(this.value)this.value=parseInt(this.value.replace(/,/g,'')).toLocaleString('ja-JP');calculate()"
+          onblur="if(this.value!=='')this.value=formatCommaDecimal(this.value);calculate()"
           oninput="calculate()">
-        <span class="unit">円/年</span>
+        <span class="unit">万円/年</span>
       </div>
-      <button class="btn-del" onclick="removeExtraItem(${e.id})">✕</button>
+      <button class="btn-del" type="button" onclick="removeExtraItem(${e.id})">✕</button>
     </div>`).join('');
 }
 
-function fmt(n) {
-  if (Math.abs(n) >= 1e8) return (n/1e8).toFixed(1)+'億';
-  if (Math.abs(n) >= 1e4) return Math.round(n/1e4)+'万';
-  return Math.round(n).toLocaleString();
-}
-
-// ──────────────────────────────────────────────
-// 加齢による生活費係数（総務省家計調査ベース・50代を100%として）
-// 出典：家計調査（二人以上の世帯）世帯主年齢階級別消費支出を参考
-// 食費・被服費・教養娯楽費・交際費の減少と医療費増加を統合
-// ──────────────────────────────────────────────
+// ── 年代別生活費係数（総務省家計調査ベース・50代=100%） ──
 const LIFESTYLE_COEFFICIENTS = [
   { ageMin: 0,  ageMax: 49, coef: 0.95, label: '〜40代' },
   { ageMin: 50, ageMax: 59, coef: 1.00, label: '50代' },
@@ -504,313 +1237,795 @@ function getLifestyleLabel(age) {
   return band ? band.label : '—';
 }
 
-// ──────────────────────────────────────────────
-// 税金・社会保険料の簡易計算
-// ──────────────────────────────────────────────
+// ── 税金・社会保険料モデル（上限反映・SMBCライフプラン準拠） ──
 function salaryDeduction(s) {
   if (s <= 0) return 0;
   if (s <= 1_625_000) return 550_000;
-  if (s <= 1_800_000) return s*0.4 - 100_000;
-  if (s <= 3_600_000) return s*0.3 + 80_000;
-  if (s <= 6_600_000) return s*0.2 + 440_000;
-  if (s <= 8_500_000) return s*0.1 + 1_100_000;
+  if (s <= 1_800_000) return s * 0.4 - 100_000;
+  if (s <= 3_600_000) return s * 0.3 + 80_000;
+  if (s <= 6_600_000) return s * 0.2 + 440_000;
+  if (s <= 8_500_000) return s * 0.1 + 1_100_000;
   return 1_950_000;
 }
 function pensionDeduction(p, age) {
   if (p <= 0) return 0;
   if (age >= 65) {
     if (p <= 3_300_000) return 1_100_000;
-    if (p <= 4_100_000) return p*0.25 + 275_000;
-    if (p <= 7_700_000) return p*0.15 + 685_000;
-    return p*0.05 + 1_455_000;
+    if (p <= 4_100_000) return p * 0.25 + 275_000;
+    if (p <= 7_700_000) return p * 0.15 + 685_000;
+    return p * 0.05 + 1_455_000;
   } else {
     if (p <= 1_300_000) return 600_000;
-    if (p <= 4_100_000) return p*0.25 + 275_000;
-    if (p <= 7_700_000) return p*0.15 + 685_000;
-    return p*0.05 + 1_455_000;
+    if (p <= 4_100_000) return p * 0.25 + 275_000;
+    if (p <= 7_700_000) return p * 0.15 + 685_000;
+    return p * 0.05 + 1_455_000;
   }
 }
-function socialInsurance(salary, pension, age) {
+function socialInsurance(salary, pensionIncome, sideIncome, age) {
   let s = 0;
-  if (age < 65 && salary > 0) s += Math.min(salary, 13_600_000) * 0.15;
-  else if (salary > 0)        s += salary * 0.07;
-  if (pension > 0 && age >= 65) s += Math.min(pension * 0.10, 800_000);
+  if (salary > 0) {
+    // 会社員等：厚生年金（70歳未満・標準報酬上限780万×9.15%）＋健保（75歳未満・上限1,668万×5.0%）＋介護（40-64歳・0.8%）＋雇用（0.6%）
+    if (age < 70) s += Math.min(salary, 7_800_000) * 0.0915;
+    if (age < 75) s += Math.min(salary, 16_680_000) * 0.050;
+    if (age >= 40 && age < 65) s += Math.min(salary, 16_680_000) * 0.008;
+    if (age < 75) s += salary * 0.006;
+    if (age >= 75 && pensionIncome > 0) {
+      s += Math.min(Math.max(0, pensionIncome - 430_000) * 0.10 + 55_000, 800_000);
+    }
+  } else {
+    const baseInc = pensionIncome + sideIncome;
+    if (age < 60 && baseInc > 0) {
+      s += 204_000; // 国民年金概算
+    }
+    if (baseInc > 0) {
+      const rate = age >= 40 ? 0.11 : 0.095;
+      const flat = age >= 65 ? 70_000 : 55_000;
+      s += Math.min(Math.max(0, baseInc - 430_000) * rate + flat, 920_000);
+    }
+  }
   return Math.round(s);
 }
 function incomeTax(t) {
   if (t <= 0) return 0;
   const br = [
-    [1_950_000, 0.05, 0],[3_300_000, 0.10, 97_500],[6_950_000, 0.20, 427_500],
-    [9_000_000, 0.23, 636_000],[18_000_000, 0.33, 1_536_000],
-    [40_000_000, 0.40, 2_796_000],[Infinity, 0.45, 4_796_000]
+    [1_950_000, 0.05, 0],
+    [3_300_000, 0.10, 97_500],
+    [6_950_000, 0.20, 427_500],
+    [9_000_000, 0.23, 636_000],
+    [18_000_000, 0.33, 1_536_000],
+    [40_000_000, 0.40, 2_796_000],
+    [Infinity, 0.45, 4_796_000]
   ];
-  for (const [l,r,d] of br) if (t<=l) return Math.round(t*r-d);
+  for (const [l, r, d] of br) if (t <= l) return Math.round(t * r - d);
   return 0;
 }
-function residentTax(t) { return t<=0 ? 0 : Math.round(t*0.10 + 5_000); }
-
+function residentTax(t, totalIncome) {
+  if (totalIncome <= 450_000) return 0;
+  return t <= 0 ? 5_000 : Math.round(t * 0.10 + 5_000);
+}
 function calcAnnualTax(salary, pension, sideIncome, age) {
-  const social = socialInsurance(salary, pension, age);
-  const salaryIncome  = Math.max(0, salary  - salaryDeduction(salary));
+  const salaryIncome = Math.max(0, salary - salaryDeduction(salary));
   const pensionIncome = Math.max(0, pension - pensionDeduction(pension, age));
   const sideIncomeAmt = Math.max(0, sideIncome);
   const totalIncome = salaryIncome + pensionIncome + sideIncomeAmt;
-  const taxableIncome   = Math.max(0, totalIncome - 480_000 - social);
+  const social = socialInsurance(salary, pensionIncome, sideIncomeAmt, age);
+
+  const taxableIncome = Math.max(0, totalIncome - 480_000 - social);
   const taxableResident = Math.max(0, totalIncome - 430_000 - social);
-  const incTax = incomeTax(taxableIncome);
-  const incTaxWithSurtax = Math.round(incTax * 1.021);
-  const resTax = residentTax(taxableResident);
+  const incTaxWithSurtax = Math.round(incomeTax(taxableIncome) * 1.021);
+  const resTax = residentTax(taxableResident, totalIncome);
   const totalTax = social + incTaxWithSurtax + resTax;
   const grossIncome = salary + pension + sideIncome;
-  return { social, incomeTax: incTaxWithSurtax, residentTax: resTax, totalTax, grossIncome, netIncome: grossIncome - totalTax };
+  return {
+    social,
+    incomeTax: incTaxWithSurtax,
+    residentTax: resTax,
+    taxOnly: incTaxWithSurtax + resTax,
+    totalTax,
+    grossIncome,
+    netIncome: grossIncome - totalTax
+  };
 }
 
-// ──────────────────────────────────────────────
-// メイン計算
-// ──────────────────────────────────────────────
+// ── シミュレーションエンジン（年次カレンダー・プロラタ整合） ──
+function buildSlices(today, lifeDate, ca) {
+  const startYr = today.getFullYear();
+  const endYr = lifeDate.getFullYear();
+  const slices = [];
+  for (let yr = startYr; yr <= endYr; yr++) {
+    const yrStart = new Date(yr, 0, 1);
+    const yrEnd = new Date(yr + 1, 0, 1);
+    const daysInYr = diffDays(yrStart, yrEnd);
+    const s = (yr === startYr) ? today : yrStart;
+    const e = (yr === endYr) ? lifeDate : yrEnd;
+    const days = diffDays(s, e);
+    if (days <= 0) continue;
+    slices.push({
+      year: yr,
+      age: ca + (yr - startYr),
+      days,
+      dt: days === daysInYr ? 1.0 : days / daysInYr
+    });
+  }
+  return slices;
+}
+
+function runSimulation(params, slices, annualFreeYen, rateDecimal) {
+  let bal = params.assetsYen;
+  const rows = [];
+  let totalGross = 0, totalNetEarned = 0, totalReturn = 0, totalFixed = 0, totalFree = 0, totalTax = 0, totalSocial = 0;
+  let minBal = bal;
+  let minBalAge = params.ca;
+  let depletedAge = null;
+  let depletedYear = null;
+
+  for (const sl of slices) {
+    const { year, age, days, dt } = sl;
+    const salaryFull = age < params.retireAge ? params.annualIncomeYen : 0;
+    const pensionFull = age >= params.pensionStartAge ? params.pensionMonthlyYen * 12 : 0;
+    const sideFull = (age >= params.sideStartAge && age <= params.sideEndAge) ? params.sideIncomeYen : 0;
+
+    const salary = salaryFull * dt;
+    const pension = pensionFull * dt;
+    const side = sideFull * dt;
+    const grossEarned = salary + pension + side;
+
+    let social = 0, earnedTax = 0;
+    if (params.taxOn) {
+      const t = calcAnnualTax(salaryFull, pensionFull, sideFull, age);
+      social = t.social * dt;
+      earnedTax = t.taxOnly * dt;
+    }
+
+    // 期首残高（正の場合のみ運用益発生・SMBC準拠）
+    const grossReturn = bal > 0 ? bal * (Math.pow(1 + rateDecimal, dt) - 1) : 0;
+    const investTax = params.taxOn ? grossReturn * 0.20315 : 0;
+
+    const coef = params.lifestyleOn ? getLifestyleCoef(age) : 1.0;
+    const livingAnnual = params.livingMonthlyYen * 12 * coef * dt;
+    const rentAnnual = params.rentMonthlyYen * 12 * dt;
+    const specialAnnual = params.specialAnnualYen * dt;
+    const fixedAnnual = livingAnnual + rentAnnual + specialAnnual;
+    const freeAnnual = annualFreeYen * dt;
+
+    const yearTax = earnedTax + investTax;
+    const yearIncomeTotal = grossEarned + grossReturn;
+    const yearExpenseTotal = fixedAnnual + freeAnnual + yearTax + social;
+    const netCashflow = yearIncomeTotal - yearExpenseTotal;
+    bal = bal + netCashflow;
+
+    if (bal < minBal) {
+      minBal = bal;
+      minBalAge = age;
+    }
+    if (bal < 0 && depletedAge === null) {
+      depletedAge = age;
+      depletedYear = year;
+    }
+
+    totalGross += grossEarned;
+    totalNetEarned += (grossEarned - earnedTax - social);
+    totalReturn += grossReturn;
+    totalFixed += fixedAnnual;
+    totalFree += freeAnnual;
+    totalTax += yearTax;
+    totalSocial += social;
+
+    rows.push({
+      year,
+      age,
+      days,
+      dt,
+      salary,
+      side,
+      pension,
+      grossReturn,
+      yearIncomeTotal,
+      livingAnnual,
+      livingMonthly: params.livingMonthlyYen * coef,
+      rentAnnual,
+      specialAnnual,
+      freeAnnual,
+      yearTax,
+      social,
+      yearExpenseTotal,
+      netCashflow,
+      endBal: bal
+    });
+  }
+
+  return {
+    rows,
+    finalBal: bal,
+    minBal,
+    minBalAge,
+    depletedAge,
+    depletedYear,
+    totalGross,
+    totalNetEarned,
+    totalReturn,
+    totalFixed,
+    totalFree,
+    totalTax,
+    totalSocial
+  };
+}
+
+function solveOptimalAnnual(params, slices, rateDecimal) {
+  const zeroRun = runSimulation(params, slices, 0, rateDecimal);
+  if (zeroRun.finalBal < 0) {
+    return { optimalAnnualYen: 0, sim: zeroRun, deficit: true };
+  }
+  let lo = 0, hi = 5_000_000_000;
+  for (let i = 0; i < 68; i++) {
+    const mid = (lo + hi) / 2;
+    const r = runSimulation(params, slices, mid, rateDecimal);
+    if (r.finalBal > 0) lo = mid; else hi = mid;
+  }
+  const optimalAnnualYen = Math.max(0, Math.round((lo + hi) / 2));
+  const sim = runSimulation(params, slices, optimalAnnualYen, rateDecimal);
+  return { optimalAnnualYen, sim, deficit: false };
+}
+
 function calculate() {
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  document.getElementById('evalTimestamp').textContent = `${formatNowStamp()} 試算`;
+
   const birthDate = parseDate(document.getElementById('birthDate').value);
-  const lifeDate  = parseDate(document.getElementById('lifeDate').value);
+  const lifeDate = parseDate(document.getElementById('lifeDate').value);
   const taxOn = document.getElementById('taxEnabled').checked;
   const lifestyleOn = document.getElementById('lifestyleDecayEnabled').checked;
 
-  let ca = 40, lifeAge = 100, daysLeft = 0;
+  let ca = 40;
+  let lifeAge = 100;
+  let daysLeft = 365 * 60;
   if (birthDate) {
     ca = calcAge(birthDate, today);
     document.getElementById('ageDisplay').textContent = `現在の年齢: ${ca}歳`;
   } else {
-    document.getElementById('ageDisplay').textContent = `現在の年齢: 誕生日を入力してください`;
+    document.getElementById('ageDisplay').textContent = '誕生日を入力してください';
   }
-  if (lifeDate && birthDate) {
+
+  if (birthDate && lifeDate) {
     lifeAge = calcAge(birthDate, lifeDate);
-    daysLeft = Math.max(0, diffDays(today, lifeDate));
-    document.getElementById('lifeAgeDisplay').textContent = `寿命年齢: ${lifeAge}歳`;
-    document.getElementById('lifeDateDisplay').textContent = formatJpDate(lifeDate);
-    document.getElementById('lifeAgeYears').textContent = `${lifeAge}歳`;
-    const years = Math.floor(daysLeft / 365);
-    const remDays = daysLeft - years * 365;
-    const months = Math.floor(remDays / 30);
-    const days = remDays - months * 30;
-    document.getElementById('countdownDays').textContent = `${daysLeft.toLocaleString()} 日`;
-    document.getElementById('countdownDetail').textContent = `約 ${years}年 ${months}ヶ月 ${days}日 (${(daysLeft/365).toFixed(1)}年)`;
+    daysLeft = Math.max(1, diffDays(today, lifeDate));
+    document.getElementById('lifeAgeDisplay').textContent = `寿命年齢: ${lifeAge}歳（${formatJpDate(lifeDate)}）`;
+    const yearsExact = (daysLeft / DAYS_PER_YEAR).toFixed(1);
+    document.getElementById('countdownInline').textContent =
+      `寿命まで残り ${daysLeft.toLocaleString('ja-JP')}日（約 ${yearsExact}年 / ${ca}歳→${lifeAge}歳）`;
   } else {
-    document.getElementById('lifeAgeDisplay').textContent = `寿命年齢: 寿命予定日を入力してください`;
-    document.getElementById('lifeDateDisplay').textContent = '—';
-    document.getElementById('countdownDays').textContent = '— 日';
-    document.getElementById('countdownDetail').textContent = '—';
-    document.getElementById('lifeAgeYears').textContent = '—';
+    document.getElementById('lifeAgeDisplay').textContent = '寿命予定日を入力してください';
+    document.getElementById('countdownInline').textContent = '寿命予定日を入力してください';
   }
-  if (lifeAge <= ca) lifeAge = ca + 1;
 
-  const a0  = toNum('assets');
-  const rr  = toNum('returnRate') / 100;
-  const ai  = toNum('annualIncome');
-  const ra  = toNum('retireAge');
-  const psa = toNum('pensionStartAge');
-  const pm  = toNum('pensionMonthly');
-  const ss  = toNum('sideStartAge');
-  const se  = toNum('sideEndAge');
-  const si  = toNum('sideIncome');
-  const livingMonthly = toNum('living');
+  const fallbackEnd = lifeDate && diffDays(today, lifeDate) > 0
+    ? lifeDate
+    : new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
+  const slices = buildSlices(today, fallbackEnd, ca);
+  const totalYears = Math.max(0.01, daysLeft / DAYS_PER_YEAR);
 
-  const extraTotal = extraItems.reduce((s,e)=>{
-    const el = document.getElementById('eamt-'+e.id);
-    return s + (el ? parseFloat(el.value.replace(/,/g,''))||0 : 0);
+  const rrPct = parseNumStr(document.getElementById('returnRate').value);
+  const rr = rrPct / 100;
+  const effRatePct = taxOn ? rrPct * (1 - 0.20315) : rrPct;
+  document.getElementById('effectiveRateHint').textContent = taxOn
+    ? `税金考慮ON：運用益に20.315%課税（税引後実効 ${effRatePct.toFixed(2)}%）`
+    : `税金考慮OFF：税引後利回りそのまま（${rrPct.toFixed(2)}%）`;
+
+  const extraTotalMan = extraItems.reduce((sum, e) => {
+    const el = document.getElementById('eamt-' + e.id);
+    return sum + (el ? parseNumStr(el.value) : 0);
   }, 0);
 
-  // 家賃と特別費は加齢で減らさない、生活費のみ係数適用
-  const rentAnnual    = toNum('rent') * 12;
-  const specialAnnual = toNum('special') + extraTotal;
+  const params = {
+    ca,
+    lifeAge,
+    assetsYen: toMan('assets') * YEN_PER_MAN,
+    annualIncomeYen: toMan('annualIncome') * YEN_PER_MAN,
+    retireAge: parseNumStr(document.getElementById('retireAge').value),
+    pensionStartAge: parseNumStr(document.getElementById('pensionStartAge').value),
+    pensionMonthlyYen: toMan('pensionMonthly') * YEN_PER_MAN,
+    sideStartAge: parseNumStr(document.getElementById('sideStartAge').value),
+    sideEndAge: parseNumStr(document.getElementById('sideEndAge').value),
+    sideIncomeYen: toMan('sideIncome') * YEN_PER_MAN,
+    rentMonthlyYen: toMan('rent') * YEN_PER_MAN,
+    livingMonthlyYen: toMan('living') * YEN_PER_MAN,
+    specialAnnualYen: (toMan('special') + extraTotalMan) * YEN_PER_MAN,
+    taxOn,
+    lifestyleOn
+  };
 
-  // 生活費係数バンド表示
-  const baseLiving = livingMonthly;
+  // メイン・保守(-1%)・積極(+1%)の3シナリオ
+  const rMain = rr;
+  const rSub1 = Math.max(0, rr - 0.01);
+  const rSub2 = rr + 0.01;
+
+  const mainRes = solveOptimalAnnual(params, slices, rMain);
+  const optAnnual = mainRes.optimalAnnualYen;
+  const optMonthly = optAnnual / 12;
+  const optDaily = optAnnual / DAYS_PER_YEAR;
+
+  const simMain = mainRes.sim;
+  // サブ1・サブ2は「メインと同じ自由予算を使った場合」の残高推移と、各自の最大可能予算の両方を算出
+  const simSub1SameBudget = runSimulation(params, slices, optAnnual, rSub1);
+  const simSub2SameBudget = runSimulation(params, slices, optAnnual, rSub2);
+  const sub1Opt = solveOptimalAnnual(params, slices, rSub1);
+  const sub2Opt = solveOptimalAnnual(params, slices, rSub2);
+
+  lastResult = { params, slices, mainRes, simMain, simSub1SameBudget, simSub2SameBudget };
+
+  // ── ヒーロー部（一面トップ）の更新 ──
+  const verdictEl = document.getElementById('verdictTitle');
+  const warnBanner = document.getElementById('warnBanner');
+
+  const isEmptyInput = params.assetsYen === 0 && simMain.totalGross === 0 && simMain.totalFixed === 0;
+  if (isEmptyInput) {
+    verdictEl.textContent = '試算条件を入力してください';
+    verdictEl.className = 'hero-verdict-title';
+    warnBanner.classList.remove('show');
+  } else if (mainRes.deficit) {
+    verdictEl.textContent = simMain.depletedAge !== null ? `${simMain.depletedAge}歳で資金不足` : '収支見直しが必要';
+    verdictEl.className = 'hero-verdict-title warn';
+    warnBanner.classList.add('show');
+    warnBanner.textContent = `自由支出を0円にしても、${simMain.depletedAge ?? lifeAge}歳（${simMain.depletedYear ?? ''}年）時点で金融資産が底をつく見込みです。固定支出の圧縮・就労期間の延長・運用見直しをご検討ください。`;
+  } else if (simMain.minBal < -10000) {
+    verdictEl.textContent = '黒字確保（途中不足注意）';
+    verdictEl.className = 'hero-verdict-title warn';
+    warnBanner.classList.add('show');
+    warnBanner.textContent = `寿命時点ではゼロに収束しますが、${simMain.minBalAge}歳頃に一時的な資金不足（最大 ▲${fmtMan(Math.abs(simMain.minBal), 0)}）が発生します。年金開始前などの支出平準化にご注意ください。`;
+  } else {
+    verdictEl.textContent = optAnnual > 0 ? '計画どおり零へ' : '試算待機中';
+    verdictEl.className = 'hero-verdict-title ok';
+    warnBanner.classList.remove('show');
+  }
+
+  document.getElementById('verdictNotes').innerHTML = `
+    <li>現在資産 <strong>${fmtMan(params.assetsYen, 0)}</strong> ／ 運用利回り <strong>${rrPct.toFixed(1)}%</strong>（実効 ${effRatePct.toFixed(2)}%）</li>
+    <li>残り期間 <strong>${totalYears.toFixed(1)}年</strong>（${daysLeft.toLocaleString('ja-JP')}日）で資産を使い切る定額枠</li>
+    <li>毎日 <strong>${Math.round(optDaily).toLocaleString('ja-JP')}円</strong> ・ 毎月 <strong>${fmtManShort(optMonthly, 1)}万円</strong> ・ 毎年 <strong>${fmtManShort(optAnnual, 1)}万円</strong></li>
+  `;
+
+  document.getElementById('ringMainVal').textContent = fmtManShort(optAnnual, 0);
+  document.getElementById('ringSubVal').textContent = '万円 / 年';
+
+  document.getElementById('resDaily').textContent = `${fmtManShort(optDaily, 2)} 万円`;
+  document.getElementById('resDailySub').textContent = `（${Math.round(optDaily).toLocaleString('ja-JP')} 円/日）`;
+  document.getElementById('resMonthly').textContent = `${fmtManShort(optMonthly, 1)} 万円`;
+  document.getElementById('resMonthlySub').textContent = `（${Math.round(optMonthly).toLocaleString('ja-JP')} 円/月）`;
+  document.getElementById('resAnnual').textContent = `${fmtManShort(optAnnual, 1)} 万円`;
+  document.getElementById('resAnnualSub').textContent = `（${Math.round(optAnnual).toLocaleString('ja-JP')} 円/年）`;
+
+  document.getElementById('resFinalBal').textContent = isEmptyInput
+    ? '0 万円'
+    : (mainRes.deficit
+      ? `${simMain.depletedAge ?? lifeAge}歳で枯渇（末期 ${fmtMan(simMain.finalBal, 0)}）`
+      : `${fmtMan(simMain.finalBal, 0)}`);
+  document.getElementById('resTotalIncome').textContent =
+    `${fmtMan(simMain.totalGross, 0)} / ${fmtMan(simMain.totalNetEarned, 0)}`;
+  document.getElementById('resTotalTax').textContent = fmtMan(simMain.totalTax + simMain.totalSocial, 0);
+
+  // ドーナツチャート更新（添付の落ち着いた4色リング）
+  const allocData = [
+    Math.max(0, simMain.totalFixed),
+    Math.max(0, simMain.totalFree),
+    Math.max(0, simMain.totalTax + simMain.totalSocial),
+    Math.max(0, simMain.totalReturn)
+  ];
+  const hasAlloc = allocData.some(v => v > 0);
+  if (ringChart) ringChart.destroy();
+  ringChart = new Chart(document.getElementById('allocationRing'), {
+    type: 'doughnut',
+    data: {
+      labels: ['固定生活・住居・特別費', '自由なお金（Die with Zero）', '税金・社会保険料', '運用益の寄与'],
+      datasets: [{
+        data: hasAlloc ? allocData : [1],
+        backgroundColor: hasAlloc ? ['#2b4c65', '#2d6a4f', '#5e4b73', '#8c3b4a'] : ['#e2ded4'],
+        borderColor: '#f6f4ee',
+        borderWidth: 3
+      }]
+    },
+    options: {
+      responsive: false,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          enabled: hasAlloc,
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${fmtMan(ctx.raw, 0)}`
+          }
+        }
+      }
+    }
+  });
+
+  // ── 初年度サマリー & 左コラム記事 ──
+  const fySalary = ca < params.retireAge ? params.annualIncomeYen : 0;
+  const fyPension = ca >= params.pensionStartAge ? params.pensionMonthlyYen * 12 : 0;
+  const fySide = (ca >= params.sideStartAge && ca <= params.sideEndAge) ? params.sideIncomeYen : 0;
+  const fyTax = calcAnnualTax(fySalary, fyPension, fySide, ca);
+  const fyNet = taxOn ? fyTax.netIncome : fyTax.grossIncome;
+  const fyLivingAnnual = params.livingMonthlyYen * 12 * (lifestyleOn ? getLifestyleCoef(ca) : 1.0);
+  const fyFixed = fyLivingAnnual + params.rentMonthlyYen * 12 + params.specialAnnualYen;
+  const fySurplus = fyNet - fyFixed;
+
+  document.getElementById('txSocial').textContent = fmtMan(taxOn ? fyTax.social : 0, 1);
+  document.getElementById('txIncome').textContent = fmtMan(taxOn ? fyTax.incomeTax : 0, 1);
+  document.getElementById('txResident').textContent = fmtMan(taxOn ? fyTax.residentTax : 0, 1);
+  document.getElementById('txTakeHome').textContent = fmtMan(fyNet, 1);
+
+  document.getElementById('col1Stat').textContent = `${fmtManShort(optAnnual, 1)} 万円/年`;
+  document.getElementById('col1Narrative').innerHTML = `
+    <p>現在（${ca}歳・${getLifestyleLabel(ca)}）の年間額面収入は <strong>${fmtMan(fyTax.grossIncome, 0)}</strong>、${taxOn ? `税金・社会保険料を差し引いた手取りは <strong>${fmtMan(fyNet, 0)}</strong>` : `税金未考慮のため手取り同額`} である。これに対し初年度の固定支出（住居・生活・特別費）は <strong>${fmtMan(fyFixed, 0)}</strong> となり、年間収支差は <strong>${fySurplus >= 0 ? '+' : '▲'}${fmtMan(Math.abs(fySurplus), 0)}</strong> と試算された。</p>
+    <p>現在の金融資産 <strong>${fmtMan(params.assetsYen, 0)}</strong> を年率 <strong>${rrPct.toFixed(1)}%</strong> で運用しながら、寿命予定日の${lifeAge}歳まで毎年均等に自由枠を取り崩した場合、<strong>毎日 ${Math.round(optDaily).toLocaleString('ja-JP')}円（毎月 ${fmtManShort(optMonthly, 1)}万円／毎年 ${fmtManShort(optAnnual, 1)}万円）</strong> を使い続けられる計算となる。</p>
+  `;
+
+  // シナリオ比較テーブル
+  const scenRows = [
+    { name: `保守サブ1 (${(rSub1*100).toFixed(1)}%)`, rate: rSub1, opt: sub1Opt.optimalAnnualYen, sameSim: simSub1SameBudget, active: false },
+    { name: `メイン (${(rMain*100).toFixed(1)}%)`, rate: rMain, opt: optAnnual, sameSim: simMain, active: true },
+    { name: `積極サブ2 (${(rSub2*100).toFixed(1)}%)`, rate: rSub2, opt: sub2Opt.optimalAnnualYen, sameSim: simSub2SameBudget, active: false }
+  ];
+  document.getElementById('scenarioTableBody').innerHTML = scenRows.map(s => {
+    const eff = taxOn ? s.rate * (1 - 0.20315) * 100 : s.rate * 100;
+    const dYen = Math.round(s.opt / DAYS_PER_YEAR);
+    const mMan = s.opt / 12;
+    const statusTxt = s.sameSim.depletedAge !== null && s.sameSim.finalBal < -10000
+      ? `${s.sameSim.depletedAge}歳枯渇 (${fmtMan(s.sameSim.finalBal, 0)})`
+      : fmtMan(s.sameSim.finalBal, 0);
+    return `<tr class="${s.active ? 'active-row' : ''}">
+      <td>${s.name}</td>
+      <td>${eff.toFixed(2)}%</td>
+      <td>${dYen.toLocaleString('ja-JP')}円</td>
+      <td>${fmtManShort(mMan, 1)}万</td>
+      <td>${fmtManShort(s.opt, 1)}万</td>
+      <td>${statusTxt}</td>
+    </tr>`;
+  }).join('');
+
+  // ── 右コラム記事：年代別生活費 & ライフステージ別分析 ──
+  const currentCoef = lifestyleOn ? getLifestyleCoef(ca) : 1.0;
+  const currentLivingMonthly = params.livingMonthlyYen * currentCoef;
+  document.getElementById('col2Stat').textContent = `${fmtManShort(currentLivingMonthly, 1)} 万円/月`;
+
+  document.getElementById('col2Narrative').innerHTML = `
+    <p>50代基準の毎月生活費 <strong>${fmtMan(params.livingMonthlyYen, 1)}</strong> に対し、現在（${getLifestyleLabel(ca)}）は係数 <strong>${(currentCoef * 100).toFixed(0)}%</strong> の <strong>${fmtMan(currentLivingMonthly, 1)}/月</strong> を適用している。${lifestyleOn ? '高齢期に向けて段階的に消費支出が減少する家計調査パターンを織り込んでいる。' : '生活費減衰は現在OFFのため全期間一定額で計算している。'}</p>
+    <p>下表のとおり、現役期・移行期・年金期・後期高齢期の各ステージにおける手取り収入・固定費・自由支出枠および資産増減を可視化した。</p>
+  `;
+
   document.getElementById('lifestyleGrid').innerHTML = LIFESTYLE_COEFFICIENTS.map(b => {
-    const coef = lifestyleOn ? b.coef : 1.00;
-    const monthly = Math.round(baseLiving * coef);
-    return `<div class="age-band">
-      <div class="ab-age">${b.label}</div>
-      <div class="ab-pct">${(coef*100).toFixed(0)}%</div>
-      <div class="ab-yen">${baseLiving>0 ? monthly.toLocaleString()+'円' : '—'}</div>
+    const coef = lifestyleOn ? b.coef : 1.0;
+    const mYen = params.livingMonthlyYen * coef;
+    const isCur = ca >= b.ageMin && ca <= b.ageMax;
+    return `<div class="ls-cell ${isCur ? 'current-band' : ''}">
+      <div class="ls-age">${b.label}</div>
+      <div class="ls-pct">${(coef * 100).toFixed(0)}%</div>
+      <div class="ls-val">${params.livingMonthlyYen > 0 ? fmtManShort(mYen, 1) + '万' : '—'}</div>
     </div>`;
   }).join('');
 
-  // 初年度の税金内訳
-  const fySalary  = ca < ra  ? ai : 0;
-  const fyPension = ca >= psa ? pm*12 : 0;
-  const fySide    = (ca >= ss && ca <= se) ? si : 0;
-  const fyTax = calcAnnualTax(fySalary, fyPension, fySide, ca);
-  document.getElementById('txSocial').textContent  = (taxOn ? fyTax.social      : 0).toLocaleString() + ' 円';
-  document.getElementById('txIncome').textContent  = (taxOn ? fyTax.incomeTax   : 0).toLocaleString() + ' 円';
-  document.getElementById('txResident').textContent= (taxOn ? fyTax.residentTax : 0).toLocaleString() + ' 円';
-  document.getElementById('txTakeHome').textContent= (taxOn ? fyTax.netIncome : fyTax.grossIncome).toLocaleString() + ' 円';
-  document.getElementById('taxPill').textContent = taxOn ? '税金考慮' : '税金未考慮';
-  document.getElementById('lifestylePill').textContent = lifestyleOn ? '生活費低減考慮' : '生活費一定';
-
-  // シミュレーション本体
-  function getAnnualFixed(age) {
-    const coef = lifestyleOn ? getLifestyleCoef(age) : 1.00;
-    const livingAnnual = livingMonthly * 12 * coef;
-    return rentAnnual + livingAnnual + specialAnnual;
+  // ステージ別サマリー（〜就労終了 / 就労終了〜年金開始 / 年金〜80 / 80〜）
+  const stageDefs = [];
+  const rAge = Math.max(ca, params.retireAge);
+  const pAge = Math.max(ca, params.pensionStartAge);
+  const cuts = Array.from(new Set([ca, rAge, pAge, 80, lifeAge + 1]))
+    .filter(a => a >= ca && a <= lifeAge + 1)
+    .sort((a, b) => a - b);
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const a0 = cuts[i], a1 = cuts[i + 1] - 1;
+    if (a1 < a0) continue;
+    let label = `${a0}〜${a1}歳`;
+    if (a0 < params.retireAge) label = '現役・就労期';
+    else if (a0 < params.pensionStartAge) label = '移行・準備期';
+    else if (a0 < 80) label = '年金・黄金期';
+    else label = '後期高齢期';
+    stageDefs.push({ label, minAge: a0, maxAge: a1 });
   }
 
-  function simulate(dailyD) {
-    let bal = a0;
-    const annualFree = dailyD * 365;
-    const balArr = [], fixedArr = [], livingArr = [];
-    let ti = 0, te = 0, totalTaxAcc = 0;
-    for (let age = ca; age <= lifeAge; age++) {
-      const salary  = age < ra  ? ai      : 0;
-      const pension = age >= psa ? pm * 12 : 0;
-      const side    = (age >= ss && age <= se) ? si : 0;
-      const grossInc = salary + pension + side;
-      let netInc;
-      if (taxOn) {
-        const t = calcAnnualTax(salary, pension, side, age);
-        netInc = t.netIncome; totalTaxAcc += t.totalTax;
-      } else { netInc = grossInc; }
+  let runningStartBal = params.assetsYen;
+  document.getElementById('stageTableBody').innerHTML = stageDefs.map(st => {
+    const rowsInStage = simMain.rows.filter(r => r.age >= st.minAge && r.age <= st.maxAge);
+    if (!rowsInStage.length) return '';
+    const sumDt = rowsInStage.reduce((s, r) => s + r.dt, 0) || 1;
+    const avgNet = rowsInStage.reduce((s, r) => s + (r.salary + r.side + r.pension - r.yearTax - r.social), 0) / sumDt;
+    const avgFix = rowsInStage.reduce((s, r) => s + (r.livingAnnual + r.rentAnnual + r.specialAnnual), 0) / sumDt;
+    const avgFree = rowsInStage.reduce((s, r) => s + r.freeAnnual, 0) / sumDt;
+    const startB = runningStartBal;
+    const endB = rowsInStage[rowsInStage.length - 1].endBal;
+    runningStartBal = endB;
+    return `<tr>
+      <td>${st.label}</td>
+      <td>${st.minAge}〜${st.maxAge}歳</td>
+      <td>${fmtManShort(avgNet, 0)}万</td>
+      <td>${fmtManShort(avgFix, 0)}万</td>
+      <td>${fmtManShort(avgFree, 0)}万</td>
+      <td>${fmtManShort(startB, 0)}→${fmtManShort(endB, 0)}万</td>
+    </tr>`;
+  }).join('');
 
-      const annualFixed = getAnnualFixed(age);
-      const coef = lifestyleOn ? getLifestyleCoef(age) : 1.00;
-      bal = bal * (1 + rr) + netInc - annualFixed - annualFree;
-      ti += grossInc; te += annualFixed;
-      balArr.push(Math.round(bal));
-      fixedArr.push(annualFixed);
-      livingArr.push(Math.round(livingMonthly * coef));
-    }
-    return { balArr, fixedArr, livingArr, finalBal: bal, ti, te, totalTaxAcc };
-  }
-
-  let lo = 0, hi = 1_000_000_000;
-  for (let i = 0; i < 64; i++) {
-    const mid = (lo + hi) / 2;
-    simulate(mid).finalBal > 0 ? (lo = mid) : (hi = mid);
-  }
-  const optimalDaily = Math.max(0, Math.floor((lo + hi) / 2));
-  const sim = simulate(optimalDaily);
-
-  const ages = [], ad = [], dd = [], lvData = [];
-  let za = null;
-  for (let i = 0; i <= lifeAge - ca; i++) {
-    const age = ca + i;
-    ages.push(age + '歳');
-    ad.push(sim.balArr[i]);
-    dd.push(optimalDaily);
-    lvData.push(sim.livingArr[i]);
-    if (sim.balArr[i] < 0 && !za) za = age;
-  }
-
-  const fyInc = fyTax.grossIncome;
-  const fyNet = taxOn ? fyTax.netIncome : fyInc;
-  const fySurplus = fyNet - getAnnualFixed(ca);
-  document.getElementById('surplusBox').innerHTML =
-    `<b>📊 シミュレーション概要（${ca}歳 [${getLifestyleLabel(ca)}] → ${lifeAge}歳 / 残り${lifeAge-ca}年）：</b><br>` +
-    `現在の年間収入（額面）<strong>${fyInc.toLocaleString()}円</strong>` +
-    (taxOn ? ` → 手取り <strong>${fyNet.toLocaleString()}円</strong>` : ``) +
-    ` ／ 初年度固定支出 <strong>${getAnnualFixed(ca).toLocaleString()}円</strong> ／ ` +
-    `年間収支差 <strong style="color:${fySurplus>=0?'var(--google-green)':'var(--google-red)'}">${fySurplus>=0?'+':''}${fySurplus.toLocaleString()}円</strong><br>` +
-    `総資産 <strong>${a0.toLocaleString()}円</strong> を利回り <strong>${toNum('returnRate')}%</strong> で運用しながら` +
-    (taxOn ? `税金・社保を支払い、` : ``) +
-    (lifestyleOn ? `加齢による生活費減少を反映し、` : ``) +
-    `<strong style="color:var(--google-blue)">毎日 ${optimalDaily.toLocaleString()}円</strong> を均等に使い続けると、` +
-    `<strong style="color:var(--google-blue)">${lifeAge}歳でちょうどゼロ</strong>になります。`;
-
-  document.getElementById('dailySubLabel').textContent = `${ca}歳〜${lifeAge}歳まで毎日均等に使える額`;
-  document.getElementById('zeroSubLabel').textContent  = `${lifeAge}歳時点の余裕資産残高`;
-  document.getElementById('sumDaily').textContent        = optimalDaily.toLocaleString();
-  document.getElementById('sumTotalIncome').textContent  = fmt(sim.ti);
-  document.getElementById('sumTotalTax').textContent     = fmt(sim.totalTaxAcc);
-
-  const ze = document.getElementById('sumZeroAge');
-  const wb = document.getElementById('warnBanner');
-  if (za) {
-    ze.textContent = za + '歳でゼロ'; ze.className = 'value red';
-    wb.style.display = 'block';
-    wb.textContent = `⚠️ ${za}歳で資産がゼロになります。固定支出の見直しや収入増加を検討してください。`;
-  } else {
-    ze.textContent = lifeAge + '歳で ≈ 0円'; ze.className = 'value green';
-    wb.style.display = 'none';
-  }
-
+  // ── グラフピル・サブテキスト ──
+  document.getElementById('pillMain').textContent = `メイン ${(rMain * 100).toFixed(1)}%`;
+  document.getElementById('pillSub1').textContent = `保守 ${(rSub1 * 100).toFixed(1)}%`;
+  document.getElementById('pillSub2').textContent = `積極 ${(rSub2 * 100).toFixed(1)}%`;
+  document.getElementById('taxPill').textContent = taxOn ? '税金考慮ON' : '税金未考慮';
+  document.getElementById('lifestylePill').textContent = lifestyleOn ? '生活費低減ON' : '生活費一定';
   document.getElementById('chartSub1').textContent =
-    `毎日 ${optimalDaily.toLocaleString()}円を均等に使い続けたときの資産残高推移。${lifeAge}歳でゼロになります。` +
-    (taxOn ? `（税金考慮）` : `（税金未考慮）`) +
-    (lifestyleOn ? `（生活費低減考慮）` : ``);
+    `毎年 ${fmtMan(optAnnual, 1)}（毎日 ${Math.round(optDaily).toLocaleString('ja-JP')}円）を使い続けた場合の期末資産残高推移（単位：万円）`;
   document.getElementById('chartSub3').textContent =
-    `50代の生活費を100%として、家計調査の年代別係数を乗じた毎月の生活費。` +
-    (lifestyleOn ? `係数適用ON` : `係数適用OFF（一定）`);
+    `50代生活費を100%とした場合の毎月生活費推移（${lifestyleOn ? '家計調査係数ON' : '係数OFF・一定'}）`;
 
-  const sc = {
-    x: { ticks:{color:'#5f6368',maxTicksLimit:13,font:{size:11}}, grid:{color:'#f1f3f4'} },
-    y: { ticks:{color:'#5f6368',font:{size:11}, callback: v =>
-      Math.abs(v)>=1e8?(v/1e8).toFixed(0)+'億':Math.abs(v)>=1e4?Math.round(v/1e4)+'万':v
-    }, grid:{color:'#f1f3f4'} }
+  // ── グラフ描画 ──
+  const labels = simMain.rows.map(r => `${r.age}歳`);
+  const dMainMan = simMain.rows.map(r => Math.round(r.endBal / YEN_PER_MAN));
+  const dSub1Man = simSub1SameBudget.rows.map(r => Math.round(r.endBal / YEN_PER_MAN));
+  const dSub2Man = simSub2SameBudget.rows.map(r => Math.round(r.endBal / YEN_PER_MAN));
+
+  const baseScales = {
+    x: { ticks: { color: '#545048', maxTicksLimit: 12, font: { size: 11 } }, grid: { color: '#ece7dc' } },
+    y: {
+      ticks: {
+        color: '#545048',
+        font: { size: 11 },
+        callback: v => Math.abs(v) >= 10000 ? (v / 10000).toFixed(1) + '億' : v.toLocaleString('ja-JP') + '万'
+      },
+      grid: { color: '#ece7dc' }
+    }
   };
 
   if (assetChart) assetChart.destroy();
   assetChart = new Chart(document.getElementById('assetChart'), {
     type: 'line',
-    data: { labels: ages, datasets:[{
-      data: ad, borderColor:'#1a73e8', backgroundColor:'rgba(26,115,232,0.1)',
-      fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2.5
-    }]},
-    options: { responsive:true, interaction:{mode:'index',intersect:false},
-      plugins:{ legend:{display:false}, tooltip:{
-        backgroundColor:'rgba(32,33,36,0.95)', titleColor:'#fff', bodyColor:'#fff',
-        callbacks:{label: c=>' 資産残高: '+c.parsed.y.toLocaleString()+' 円'}}},
-      scales: sc }
-  });
-
-  if (dailyChart) dailyChart.destroy();
-  dailyChart = new Chart(document.getElementById('dailyChart'), {
-    type: 'line',
-    data: { labels: ages, datasets:[{
-      data: dd, borderColor:'#34a853', backgroundColor:'rgba(52,168,83,0.12)',
-      fill: true, tension: 0, pointRadius: 0, borderWidth: 2.5
-    }]},
+    data: {
+      labels,
+      datasets: [
+        {
+          label: `メイン (${(rMain*100).toFixed(1)}%)`,
+          data: dMainMan,
+          borderColor: '#1e4d3b',
+          backgroundColor: 'rgba(30,77,59,0.09)',
+          fill: true,
+          tension: 0.25,
+          pointRadius: 0,
+          borderWidth: 2.5
+        },
+        {
+          label: `保守 (${(rSub1*100).toFixed(1)}%)`,
+          data: dSub1Man,
+          borderColor: '#8c3b4a',
+          borderDash: [5, 4],
+          fill: false,
+          tension: 0.25,
+          pointRadius: 0,
+          borderWidth: 1.8
+        },
+        {
+          label: `積極 (${(rSub2*100).toFixed(1)}%)`,
+          data: dSub2Man,
+          borderColor: '#2b4c65',
+          borderDash: [5, 4],
+          fill: false,
+          tension: 0.25,
+          pointRadius: 0,
+          borderWidth: 1.8
+        }
+      ]
+    },
     options: {
-      responsive: true, interaction:{mode:'index',intersect:false},
-      plugins:{ legend:{display:false}, tooltip:{
-        backgroundColor:'rgba(32,33,36,0.95)', titleColor:'#fff', bodyColor:'#fff',
-        callbacks:{label: c=>' 毎日の自由使用額: '+c.parsed.y.toLocaleString()+' 円（均等固定）'}}},
-      scales: { x: sc.x, y: { ...sc.y, min: 0, max: Math.max(optimalDaily*1.5, 100) } }
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', labels: { boxWidth: 14, color: '#1f1e1b', font: { size: 11 } } },
+        tooltip: {
+          backgroundColor: 'rgba(31,30,27,0.95)',
+          callbacks: { label: c => ` ${c.dataset.label}: ${Number(c.parsed.y).toLocaleString('ja-JP')} 万円` }
+        }
+      },
+      scales: baseScales
     }
   });
 
+  // 年間キャッシュフローチャート（年換算）
+  const cfFixedArr = simMain.rows.map(r => Math.round((r.livingAnnual + r.rentAnnual + r.specialAnnual) / r.dt / YEN_PER_MAN));
+  const cfFreeArr = simMain.rows.map(r => Math.round(r.freeAnnual / r.dt / YEN_PER_MAN));
+  const cfTaxArr = simMain.rows.map(r => Math.round((r.yearTax + r.social) / r.dt / YEN_PER_MAN));
+  const cfIncArr = simMain.rows.map(r => Math.round(r.yearIncomeTotal / r.dt / YEN_PER_MAN));
+
+  if (cashflowChart) cashflowChart.destroy();
+  cashflowChart = new Chart(document.getElementById('cashflowChart'), {
+    data: {
+      labels,
+      datasets: [
+        {
+          type: 'line',
+          label: '総収入（運用益込）',
+          data: cfIncArr,
+          borderColor: '#1e4d3b',
+          backgroundColor: '#1e4d3b',
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.2,
+          order: 0
+        },
+        {
+          type: 'bar',
+          label: '固定支出',
+          data: cfFixedArr,
+          backgroundColor: 'rgba(43,76,101,0.75)',
+          stack: 'exp',
+          order: 1
+        },
+        {
+          type: 'bar',
+          label: '自由支出枠',
+          data: cfFreeArr,
+          backgroundColor: 'rgba(45,106,79,0.75)',
+          stack: 'exp',
+          order: 1
+        },
+        {
+          type: 'bar',
+          label: '税金・社保',
+          data: cfTaxArr,
+          backgroundColor: 'rgba(94,75,115,0.7)',
+          stack: 'exp',
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 } } },
+        tooltip: {
+          backgroundColor: 'rgba(31,30,27,0.95)',
+          callbacks: { label: c => ` ${c.dataset.label}: ${Number(c.parsed.y).toLocaleString('ja-JP')} 万円/年` }
+        }
+      },
+      scales: {
+        x: { ...baseScales.x, stacked: true },
+        y: { ...baseScales.y, stacked: true, min: 0 }
+      }
+    }
+  });
+
+  // 年代別毎月生活費チャート
+  const lvArr = simMain.rows.map(r => Number((r.livingMonthly / YEN_PER_MAN).toFixed(1)));
   if (lifestyleChart) lifestyleChart.destroy();
   lifestyleChart = new Chart(document.getElementById('lifestyleChart'), {
     type: 'line',
-    data: { labels: ages, datasets:[{
-      data: lvData, borderColor:'#00897b', backgroundColor:'rgba(0,137,123,0.12)',
-      fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2.5, stepped: lifestyleOn ? 'before' : false
-    }]},
+    data: {
+      labels,
+      datasets: [{
+        label: '毎月生活費',
+        data: lvArr,
+        borderColor: '#8c3b4a',
+        backgroundColor: 'rgba(140,59,74,0.1)',
+        fill: true,
+        stepped: lifestyleOn ? 'before' : false,
+        pointRadius: 0,
+        borderWidth: 2
+      }]
+    },
     options: {
-      responsive: true, interaction:{mode:'index',intersect:false},
-      plugins:{ legend:{display:false}, tooltip:{
-        backgroundColor:'rgba(32,33,36,0.95)', titleColor:'#fff', bodyColor:'#fff',
-        callbacks:{label: c=>' 毎月生活費: '+c.parsed.y.toLocaleString()+' 円'}}},
-      scales: { x: sc.x, y: { ...sc.y, min: 0 } }
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(31,30,27,0.95)',
+          callbacks: { label: c => ` 毎月生活費: ${c.parsed.y} 万円/月` }
+        }
+      },
+      scales: {
+        x: baseScales.x,
+        y: {
+          ticks: { color: '#545048', font: { size: 11 }, callback: v => v + '万' },
+          grid: { color: '#ece7dc' },
+          min: 0
+        }
+      }
     }
   });
+
+  // ── 年次キャッシュフロー表 ──
+  document.getElementById('cfTableBody').innerHTML = simMain.rows.map((r, idx) => {
+    const b1 = simSub1SameBudget.rows[idx] ? simSub1SameBudget.rows[idx].endBal : 0;
+    const b2 = simSub2SameBudget.rows[idx] ? simSub2SameBudget.rows[idx].endBal : 0;
+    const yrLabel = r.dt < 0.99 ? `${r.year} (${r.days}日)` : `${r.year}`;
+    const cfCls = r.netCashflow >= 0 ? 'pos' : 'neg';
+    return `<tr>
+      <td>${yrLabel}</td>
+      <td>${r.age}歳</td>
+      <td>${fmtManShort(r.salary, 0)}</td>
+      <td>${fmtManShort(r.side, 0)}</td>
+      <td>${fmtManShort(r.pension, 0)}</td>
+      <td>${fmtManShort(r.grossReturn, 0)}</td>
+      <td class="bold-col">${fmtManShort(r.yearIncomeTotal, 0)}</td>
+      <td>${fmtManShort(r.livingAnnual, 0)}</td>
+      <td>${fmtManShort(r.rentAnnual, 0)}</td>
+      <td>${fmtManShort(r.specialAnnual, 0)}</td>
+      <td>${fmtManShort(r.freeAnnual, 0)}</td>
+      <td>${fmtManShort(r.yearTax, 0)}</td>
+      <td>${fmtManShort(r.social, 0)}</td>
+      <td class="bold-col">${fmtManShort(r.yearExpenseTotal, 0)}</td>
+      <td class="${cfCls}">${r.netCashflow >= 0 ? '+' : ''}${fmtManShort(r.netCashflow, 0)}</td>
+      <td class="bold-col ${r.endBal < 0 ? 'neg' : ''}">${fmtManShort(r.endBal, 0)}</td>
+      <td class="${b1 < 0 ? 'neg' : ''}">${fmtManShort(b1, 0)}</td>
+      <td class="${b2 < 0 ? 'neg' : ''}">${fmtManShort(b2, 0)}</td>
+    </tr>`;
+  }).join('');
 }
 
-// ── セーブ・ロード ──
+// ── サンプル読込（標準モデル） ──
+function loadSample() {
+  const setC = (id, v) => { document.getElementById(id).value = formatCommaDecimal(v); };
+  document.getElementById('birthDate').value = '1970-05-01';
+  document.getElementById('lifeDate').value = '2070-05-01';
+  setC('assets', '6500');
+  document.getElementById('returnRate').value = '4';
+  setC('annualIncome', '900');
+  document.getElementById('retireAge').value = '60';
+  document.getElementById('pensionStartAge').value = '65';
+  setC('pensionMonthly', '20');
+  document.getElementById('sideStartAge').value = '56';
+  document.getElementById('sideEndAge').value = '68';
+  setC('sideIncome', '240');
+  setC('rent', '12');
+  setC('living', '25');
+  setC('special', '60');
+  extraItems = [];
+  addExtraItem('趣味・旅行積立', '80');
+  calculate();
+}
+
+// ── CSV出力 ──
+function exportCsv() {
+  if (!lastResult) return;
+  const header = ['西暦','年齢','日数','給与(万)','副業(万)','年金(万)','運用益(万)','収入計(万)','生活費(万)','住居費(万)','特別費(万)','自由支出(万)','税金(万)','社保(万)','支出計(万)','年間収支(万)','資産メイン(万)','資産保守(万)','資産積極(万)'];
+  const lines = [header.join(',')];
+  lastResult.simMain.rows.forEach((r, idx) => {
+    const b1 = lastResult.simSub1SameBudget.rows[idx] ? lastResult.simSub1SameBudget.rows[idx].endBal : 0;
+    const b2 = lastResult.simSub2SameBudget.rows[idx] ? lastResult.simSub2SameBudget.rows[idx].endBal : 0;
+    const m = v => (v / YEN_PER_MAN).toFixed(1);
+    lines.push([
+      r.year, r.age, r.days, m(r.salary), m(r.side), m(r.pension), m(r.grossReturn), m(r.yearIncomeTotal),
+      m(r.livingAnnual), m(r.rentAnnual), m(r.specialAnnual), m(r.freeAnnual), m(r.yearTax), m(r.social),
+      m(r.yearExpenseTotal), m(r.netCashflow), m(r.endBal), m(b1), m(b2)
+    ].join(','));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'die-with-zero-cashflow.csv';
+  a.click();
+}
+
+// ── URLセーブ・ロード（v1円単位からの自動マイグレーション対応） ──
 function gatherData() {
   const extras = extraItems.map(e => ({
-    name:   (document.getElementById('ename-'+e.id)||{}).value || '',
-    amount: ((document.getElementById('eamt-'+e.id)||{}).value||'').replace(/,/g,'')
+    name: (document.getElementById('ename-' + e.id) || {}).value || '',
+    amount: parseNumStr((document.getElementById('eamt-' + e.id) || {}).value || 0)
   }));
   return {
+    v: 2,
     birthDate: document.getElementById('birthDate').value,
-    lifeDate:  document.getElementById('lifeDate').value,
-    assets: toNum('assets'), returnRate: document.getElementById('returnRate').value,
-    annualIncome: toNum('annualIncome'), retireAge: document.getElementById('retireAge').value,
+    lifeDate: document.getElementById('lifeDate').value,
+    assets: toMan('assets'),
+    returnRate: document.getElementById('returnRate').value,
+    annualIncome: toMan('annualIncome'),
+    retireAge: document.getElementById('retireAge').value,
     pensionStartAge: document.getElementById('pensionStartAge').value,
-    pensionMonthly: toNum('pensionMonthly'),
+    pensionMonthly: toMan('pensionMonthly'),
     sideStartAge: document.getElementById('sideStartAge').value,
     sideEndAge: document.getElementById('sideEndAge').value,
-    sideIncome: toNum('sideIncome'),
-    rent: toNum('rent'), living: toNum('living'), special: toNum('special'),
+    sideIncome: toMan('sideIncome'),
+    rent: toMan('rent'),
+    living: toMan('living'),
+    special: toMan('special'),
     taxEnabled: document.getElementById('taxEnabled').checked,
     lifestyleDecayEnabled: document.getElementById('lifestyleDecayEnabled').checked,
     extras
@@ -823,34 +2038,69 @@ function saveData() {
   document.getElementById('saveUrlBox').classList.add('show');
   doCopy(url);
 }
-function copyUrl() { doCopy(document.getElementById('saveUrlText').textContent); }
+function copyUrl() {
+  doCopy(document.getElementById('saveUrlText').textContent);
+}
 function doCopy(url) {
-  if (navigator.clipboard) { navigator.clipboard.writeText(url).then(showToast); }
-  else { const t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); showToast(); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(showToast).catch(() => fallbackCopy(url));
+  } else {
+    fallbackCopy(url);
+  }
+}
+function fallbackCopy(url) {
+  const t = document.createElement('textarea');
+  t.value = url;
+  document.body.appendChild(t);
+  t.select();
+  document.execCommand('copy');
+  document.body.removeChild(t);
+  showToast();
 }
 function showToast() {
   const t = document.getElementById('saveToast');
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 3000);
+  setTimeout(() => t.classList.remove('show'), 3000);
 }
 function loadFromUrl() {
   const d = new URLSearchParams(location.search).get('d');
   if (!d) return;
   try {
     const data = JSON.parse(decodeURIComponent(atob(d)));
-    const set  = (id, val) => { const el=document.getElementById(id); if(el && val!=null) el.value=val; };
-    const setC = (id, val) => { const el=document.getElementById(id); if(el && val) el.value=parseInt(val).toLocaleString('ja-JP'); };
-    set('birthDate', data.birthDate); set('lifeDate', data.lifeDate);
-    setC('assets', data.assets); set('returnRate', data.returnRate);
-    setC('annualIncome', data.annualIncome); set('retireAge', data.retireAge);
-    set('pensionStartAge', data.pensionStartAge); setC('pensionMonthly', data.pensionMonthly);
-    set('sideStartAge', data.sideStartAge); set('sideEndAge', data.sideEndAge);
-    setC('sideIncome', data.sideIncome);
-    setC('rent', data.rent); setC('living', data.living); setC('special', data.special);
+    const scale = data.v === 2 ? 1 : 1 / YEN_PER_MAN; // v1(円)→万円自動変換
+    const set = (id, val) => { const el = document.getElementById(id); if (el && val != null) el.value = val; };
+    const setM = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val != null && val !== '') {
+        const num = parseFloat(val) * scale;
+        el.value = num ? formatCommaDecimal(Number(num.toFixed(2))) : '0';
+      }
+    };
+    set('birthDate', data.birthDate);
+    set('lifeDate', data.lifeDate);
+    setM('assets', data.assets);
+    set('returnRate', data.returnRate);
+    setM('annualIncome', data.annualIncome);
+    set('retireAge', data.retireAge);
+    set('pensionStartAge', data.pensionStartAge);
+    setM('pensionMonthly', data.pensionMonthly);
+    set('sideStartAge', data.sideStartAge);
+    set('sideEndAge', data.sideEndAge);
+    setM('sideIncome', data.sideIncome);
+    setM('rent', data.rent);
+    setM('living', data.living);
+    setM('special', data.special);
     if (data.taxEnabled !== undefined) document.getElementById('taxEnabled').checked = data.taxEnabled;
     if (data.lifestyleDecayEnabled !== undefined) document.getElementById('lifestyleDecayEnabled').checked = data.lifestyleDecayEnabled;
-    if (data.extras) data.extras.forEach(ex => addExtraItem(ex.name, ex.amount));
-  } catch(e) { console.warn('ロード失敗', e); }
+    if (Array.isArray(data.extras)) {
+      data.extras.forEach(ex => {
+        const amt = ex.amount ? Number((parseFloat(ex.amount) * scale).toFixed(2)) : '';
+        addExtraItem(ex.name || '', amt !== '' ? String(amt) : '');
+      });
+    }
+  } catch (e) {
+    console.warn('ロード失敗', e);
+  }
 }
 
 loadFromUrl();
