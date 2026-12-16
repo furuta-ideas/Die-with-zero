@@ -931,9 +931,9 @@
           <div class="age-chip" id="ageDisplay">現在の年齢: —</div>
         </div>
         <div class="form-group">
-          <label>寿命予定日</label>
-          <input class="life-date-input" type="date" id="lifeDate" value="2085-01-01">
-          <div class="age-chip life" id="lifeAgeDisplay">寿命年齢: —</div>
+          <label>寿命予定年齢（歳）</label>
+          <div class="input-wrap"><input class="plain-input" type="text" inputmode="numeric" id="lifeAge" value="100"><span class="unit">歳</span></div>
+          <div class="age-chip life" id="lifeAgeDisplay">寿命予定日: —</div>
         </div>
       </div>
       <div class="form-row">
@@ -1113,7 +1113,10 @@ function parseDate(s) {
   if (!s) return null;
   const parts = s.split('-').map(Number);
   if (parts.length !== 3 || parts.some(isNaN)) return null;
-  return new Date(parts[0], parts[1] - 1, parts[2]);
+  const d = new Date(0);
+  d.setFullYear(parts[0], parts[1] - 1, parts[2]);
+  d.setHours(0, 0, 0, 0);
+  return d;
 }
 function calcAge(b, r) {
   let a = r.getFullYear() - b.getFullYear();
@@ -1330,7 +1333,7 @@ function calcAnnualTax(salary, pension, sideIncome, age) {
 // ── シミュレーションエンジン（年次カレンダー・プロラタ整合） ──
 function buildSlices(today, lifeDate, ca) {
   const startYr = today.getFullYear();
-  const endYr = lifeDate.getFullYear();
+  const endYr = Math.min(startYr + 150, lifeDate.getFullYear());
   const slices = [];
   for (let yr = startYr; yr <= endYr; yr++) {
     const yrStart = new Date(yr, 0, 1);
@@ -1472,37 +1475,37 @@ function calculate() {
   today.setHours(0, 0, 0, 0);
   document.getElementById('evalTimestamp').textContent = `${formatNowStamp()} 試算`;
 
-  const birthDate = parseDate(document.getElementById('birthDate').value);
-  const lifeDate = parseDate(document.getElementById('lifeDate').value);
+  const birthDateRaw = parseDate(document.getElementById('birthDate').value);
+  const birthDate = (birthDateRaw && birthDateRaw.getFullYear() >= 1900 && birthDateRaw <= today) ? birthDateRaw : null;
+  const rawLifeAge = parseInt(String(document.getElementById('lifeAge').value).replace(/[^\d]/g, ''), 10);
   const taxOn = document.getElementById('taxEnabled').checked;
   const lifestyleOn = document.getElementById('lifestyleDecayEnabled').checked;
 
   let ca = 40;
-  let lifeAge = 100;
-  let daysLeft = 365 * 60;
   if (birthDate) {
-    ca = calcAge(birthDate, today);
+    ca = Math.min(120, Math.max(0, calcAge(birthDate, today)));
     document.getElementById('ageDisplay').textContent = `現在の年齢: ${ca}歳`;
   } else {
-    document.getElementById('ageDisplay').textContent = '誕生日を入力してください';
+    document.getElementById('ageDisplay').textContent = '正しい誕生日を入力してください（1900年〜）';
   }
 
-  if (birthDate && lifeDate) {
-    lifeAge = calcAge(birthDate, lifeDate);
-    daysLeft = Math.max(1, diffDays(today, lifeDate));
-    document.getElementById('lifeAgeDisplay').textContent = `寿命年齢: ${lifeAge}歳（${formatJpDate(lifeDate)}）`;
-    const yearsExact = (daysLeft / DAYS_PER_YEAR).toFixed(1);
-    document.getElementById('countdownInline').textContent =
-      `寿命まで残り ${daysLeft.toLocaleString('ja-JP')}日（約 ${yearsExact}年 / ${ca}歳→${lifeAge}歳）`;
-  } else {
-    document.getElementById('lifeAgeDisplay').textContent = '寿命予定日を入力してください';
-    document.getElementById('countdownInline').textContent = '寿命予定日を入力してください';
+  if (!rawLifeAge || rawLifeAge <= ca) {
+    document.getElementById('lifeAgeDisplay').textContent = `現在年齢（${ca}歳）より大きい年齢を入力してください`;
+    document.getElementById('countdownInline').textContent = '寿命予定年齢を入力してください';
+    return;
   }
 
-  const fallbackEnd = lifeDate && diffDays(today, lifeDate) > 0
-    ? lifeDate
-    : new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
-  const slices = buildSlices(today, fallbackEnd, ca);
+  const lifeAge = Math.min(130, rawLifeAge);
+  const baseBirth = birthDate || new Date(today.getFullYear() - ca, today.getMonth(), today.getDate());
+  const lifeDate = new Date(baseBirth.getFullYear() + lifeAge, baseBirth.getMonth(), baseBirth.getDate());
+  const daysLeft = Math.max(1, diffDays(today, lifeDate));
+  const yearsExact = (daysLeft / DAYS_PER_YEAR).toFixed(1);
+  const cappedNote = rawLifeAge > 130 ? '（上限130歳で試算）' : '';
+  document.getElementById('lifeAgeDisplay').textContent = `寿命予定日: ${formatJpDate(lifeDate)}（${lifeAge}歳）${cappedNote}`;
+  document.getElementById('countdownInline').textContent =
+    `寿命まで残り ${daysLeft.toLocaleString('ja-JP')}日（約 ${yearsExact}年 / ${ca}歳→${lifeAge}歳）`;
+
+  const slices = buildSlices(today, lifeDate, ca);
   const totalYears = Math.max(0.01, daysLeft / DAYS_PER_YEAR);
 
   const rrPct = parseNumStr(document.getElementById('returnRate').value);
@@ -1964,7 +1967,7 @@ function calculate() {
 function loadSample() {
   const setC = (id, v) => { document.getElementById(id).value = formatCommaDecimal(v); };
   document.getElementById('birthDate').value = '1970-05-01';
-  document.getElementById('lifeDate').value = '2070-05-01';
+  document.getElementById('lifeAge').value = '100';
   setC('assets', '6500');
   document.getElementById('returnRate').value = '4';
   setC('annualIncome', '900');
@@ -2013,7 +2016,7 @@ function gatherData() {
   return {
     v: 2,
     birthDate: document.getElementById('birthDate').value,
-    lifeDate: document.getElementById('lifeDate').value,
+    lifeAge: document.getElementById('lifeAge').value,
     assets: toMan('assets'),
     returnRate: document.getElementById('returnRate').value,
     annualIncome: toMan('annualIncome'),
@@ -2077,7 +2080,13 @@ function loadFromUrl() {
       }
     };
     set('birthDate', data.birthDate);
-    set('lifeDate', data.lifeDate);
+    if (data.lifeAge != null && data.lifeAge !== '') {
+      set('lifeAge', data.lifeAge);
+    } else if (data.lifeDate && data.birthDate) {
+      const b = parseDate(data.birthDate);
+      const l = parseDate(data.lifeDate);
+      if (b && l) set('lifeAge', String(Math.min(130, Math.max(1, calcAge(b, l)))));
+    }
     setM('assets', data.assets);
     set('returnRate', data.returnRate);
     setM('annualIncome', data.annualIncome);
